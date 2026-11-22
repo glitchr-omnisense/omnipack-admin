@@ -11,7 +11,7 @@ This package owns the `Base\Admin\` namespace. It is a from-scratch replacement 
 ## Installation
 
 ```bash
-composer require omnibase/admin
+composer require omnipack/admin
 ```
 
 Under Symfony it runs on the core's Symfony host: Composer brings `omnisense/omnibase` 7.0 and
@@ -43,7 +43,7 @@ The manual is in [docs/](docs/index.md): [installation](docs/installation.md),
 [configuration reference](docs/configuration.md) and the [reference](docs/reference.md)
 (routes, Twig, listeners, voter).
 
-Contextual, on-the-fly documentation for backoffice users is provided by the companion package [`omnibase/docs`](https://github.com/glitchr-omnisense/omnibase-docs), which plugs into this bundle's help panel.
+Contextual, on-the-fly documentation for backoffice users is provided by the companion package [`omnipack/docs`](https://github.com/glitchr-omnisense/omnipack-docs), which plugs into this bundle's help panel.
 
 ## Tests
 

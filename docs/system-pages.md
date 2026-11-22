@@ -5,7 +5,7 @@ order: 35
 
 # System pages, nest, reports, site texts
 
-What omnibase/admin gives every site so that none keeps a copy of its own.
+What omnipack/admin gives every site so that none keeps a copy of its own.
 
 ## The back office as a website-in-website
 

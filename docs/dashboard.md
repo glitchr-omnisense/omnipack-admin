@@ -183,7 +183,7 @@ value, a number field a number; checkboxes sharing a name a list, digits as
 integers, an empty list removed so the widget's default applies; a checkbox
 with `data-widget-param-bool` a boolean). "Terminé" saves them with the
 layout and reloads the dashboard, which renders the widget with them.
-omnibase/ledger's bank cards use it for their period and accounts.
+omnipack/ledger's bank cards use it for their period and accounts.
 
 The timeline the analytics widgets draw reads the services implementing the
 core's `Base\Service\TimelineEventProviderInterface` (tag

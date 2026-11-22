@@ -1,5 +1,5 @@
 {
-    "name": "omnibase/admin",
+    "name": "omnipack/admin",
     "type": "symfony-bundle",
     "description": "Administration backoffice for base-bundle: dynamic CRUD, dashboard, menus and field-based form generation",
     "keywords": [
@@ -9,7 +9,7 @@
         "crud",
         "dashboard"
     ],
-    "homepage": "https://github.com/glitchr-omnisense/omnibase-admin",
+    "homepage": "https://github.com/glitchr-omnisense/omnipack-admin",
     "license": "MIT",
     "authors": [
         {
@@ -47,6 +47,9 @@
         "symfony/framework-bundle": "^6.0|^7.0|^8.0",
         "symfony/twig-bundle": "^6.0|^7.0|^8.0",
         "symfony/var-dumper": "^6.0|^7.0|^8.0"
+    },
+    "replace": {
+        "omnibase/admin": "self.version"
     },
     "config": {
         "allow-plugins": {

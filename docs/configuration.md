@@ -9,7 +9,7 @@ order: 40
 
 `Base\Admin\DependencyInjection\AdminConfiguration`, dumped in the core's harness
 (`bin/console config:dump-reference admin`, this checkout mounted over
-`vendor/omnibase/admin`):
+`vendor/omnipack/admin`):
 
 ```yaml
 # Default configuration for extension with alias: "admin"

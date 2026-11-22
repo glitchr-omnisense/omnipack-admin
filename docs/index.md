@@ -1,4 +1,4 @@
-# omnibase/admin
+# omnipack/admin
 
 The back office of the omnibase sites: CRUD controllers generated from an
 entity and its fields, a dashboard of widgets, a sidebar, the system pages

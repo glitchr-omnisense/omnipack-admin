@@ -14,7 +14,7 @@ What `composer.json` requires: PHP 8.1 or later, `symfony/config`,
 ## The bundle
 
 ```bash
-composer require omnibase/admin
+composer require omnipack/admin
 ```
 
 ```php
@@ -43,7 +43,7 @@ base_controller:
     type: attribute
     prefix: /
 
-# The back office's CRUDs (omnibase/admin), /admin.
+# The back office's CRUDs (omnipack/admin), /admin.
 base_admin_crud:
     resource: .
     type: base_admin
@@ -102,4 +102,4 @@ is in [Who may write in a CRUD](crud-access.md).
 ## Contextual help
 
 The help panel of the back office shows the manuals of
-[omnibase/docs](https://github.com/glitchr-omnisense/omnibase-docs) when it is installed.
+[omnipack/docs](https://github.com/glitchr-omnisense/omnipack-docs) when it is installed.
