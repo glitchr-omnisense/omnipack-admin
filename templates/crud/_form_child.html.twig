@@ -30,9 +30,19 @@
    integers ("6") - splitting on '-' and taking the last chunk
    normalizes both to just the trailing number. #}
 {% set columns = child.vars.row_attr['data-columns']|default(null) %}
+{# A type whose theme draws its whole row and has no widget block of its own:
+   omnibase's password (password2_row: the lock, the strength bars, the hints,
+   the confirmation beside it). Asked for its label then its widget, it fell
+   to the compound widget - two bare inputs under a label of their own, no
+   icon, no strength, no hint. Its row is printed whole; it labels itself. #}
+{% set own_row = 'password2' in child.vars.block_prefixes %}
 <div class="form-row" style="--col-span: {{ columns is null ? 12 : (columns|split('-')|last) }};">
-    {{ form_label(child) }}
-    {{ form_widget(child) }}
+    {% if own_row %}
+        {{ form_row(child) }}
+    {% else %}
+        {{ form_label(child) }}
+        {{ form_widget(child) }}
+    {% endif %}
     <div class="form-errors">{{ form_errors(child) }}</div>
     {{ form_help(child) }}
 </div>

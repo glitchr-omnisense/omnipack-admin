@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1
+
+- A CRUD form draws omnibase's password with its own row (`password2_row`): the lock, the strength bars, the hints and
+  the confirmation. The grid asked for its label then its widget, and the type has no widget block: two bare inputs
+  came out, under a label of their own (`crud/_form_child.html.twig`).
+
 ## 2.0.0
 
 omnibase/admin is the back office of omnisense/omnibase: CRUD screens built from field descriptors, the dashboard and
