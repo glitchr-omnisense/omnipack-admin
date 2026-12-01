@@ -2,6 +2,8 @@
 
 ## 2.2.0
 
+- A list's row buttons always in columns: an action a row does not offer (« Traitée » on a deadline already done)
+  keeps its slot, invisible (hidden on a phone's cards).
 - Every dashboard card's head the same height (a title and its muted line, present or not): the panels of a row start
   level. While customizing, the mosaic stays (what is arranged is what is seen) and the controls get their room beside
   the group titles too.

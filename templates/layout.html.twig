@@ -1366,6 +1366,7 @@
         .datagrid th.actions { background: var(--admin-gray-50); z-index: 6; }
         .datagrid tbody tr:hover td.actions { background: var(--admin-hover); }
         .datagrid .actions a, .datagrid .actions button { margin-left: 2px; }
+        .datagrid .actions .action-slot { margin-left: 2px; visibility: hidden; pointer-events: none; }
         {# Sticky: on a full page of rows the pager sat below the fold, so
            reaching page 2 meant scrolling past 20 rows first. Pinned to the
            bottom of the datagrid card it is reachable from any scroll
@@ -3427,6 +3428,7 @@
             .datagrid td.actions::before { display: none; }
             .datagrid .actions a, .datagrid .actions button { margin-left: 0; }
             .datagrid td.actions .btn-icon { min-width: 2.5rem; min-height: 2.5rem; }
+            .datagrid td.actions .action-slot { display: none; }
 
             {# Long values (badge lists, translations) wrap instead of being
                clipped to an ellipsis - there is vertical room here. #}

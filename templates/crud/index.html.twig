@@ -362,6 +362,13 @@
                                     {%- endif -%}
                                 </a>
                             {% endif %}
+                        {% else %}
+                            {#- An action this row does not offer (« Traitée » on a deadline already done) keeps its
+                                slot, invisible: the rows' buttons stay in columns. -#}
+                            {% set isIconOnly = action.name in ['edit', 'detail', 'goto', 'delete'] or action.icon is not empty %}
+                            <span class="btn {{ isIconOnly ? 'btn-icon' }} {{ action.cssClass }} action-slot" aria-hidden="true">
+                                {%- if isIconOnly -%}<i class="{{ action.icon ?: 'fa-solid fa-pen' }}"></i>{%- else -%}{{ action.label|trans }}{%- endif -%}
+                            </span>
                         {% endif %}
                     {% endfor %}
                 </td>
