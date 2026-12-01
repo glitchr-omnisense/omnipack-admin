@@ -2,6 +2,9 @@
 
 ## 2.2.0
 
+- The dashboard as a mosaic: the cards packed by their real height (a grid of fine rows, each card spanning what its
+  content needs, measured again when it changes; `dense` packing fills a gap with a later card that fits), so a tall
+  card stands beside short ones with nothing left empty. The flex line while customizing and below two columns.
 - The dashboard's greeting first, above the application's cards (it came after them); the other built-in blocks after them.
 - The sidebar: a section's items shifted under it along a thin guide line, the hierarchy seen at a glance.
 - « Démonstration » (`/admin/demo`, `DemoController`): the super-administrator's screen, in the `demo` environment
