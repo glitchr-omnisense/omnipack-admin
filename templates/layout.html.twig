@@ -2683,10 +2683,13 @@
         {# A section's card (its links): the title above the card with its icon
            small beside it, the links in the white card below as rows parted
            by hairlines, each with its icon and a chevron. #}
-        .widget-group { padding: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: .55rem; align-items: center; align-content: start; }
+        /* Every card's head the same height - a title and its muted line under it - whether it has that line or not, so
+           the panels below start level across a row. */
+        .widget-grid { --dash-head-h: 2.6rem; }
+        .widget-group { padding: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(var(--dash-head-h), auto) 1fr; column-gap: .55rem; row-gap: .55rem; align-items: start; align-content: start; }
         .widget-group.card { background: transparent; border: 0; box-shadow: none; border-radius: 0; }
-        .widget-group > .widget-icon { font-size: .875rem; color: var(--admin-muted); width: 1.25rem; text-align: center; margin: 0 0 var(--admin-space-2); }
-        .widget-group > .widget-group-title { margin: 0 0 var(--admin-space-2); font-size: var(--admin-fs-md); font-weight: 600; color: var(--admin-text); }
+        .widget-group > .widget-icon { font-size: .875rem; color: var(--admin-muted); width: 1.25rem; text-align: center; margin: 0; line-height: 1.5rem; }
+        .widget-group > .widget-group-title { margin: 0; font-size: var(--admin-fs-md); font-weight: 600; color: var(--admin-text); line-height: 1.5rem; }
         .widget-group > ul { grid-column: 1 / -1; align-self: stretch; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: var(--admin-card-radius); box-shadow: var(--admin-card-shadow); padding: var(--admin-space-1) 0; }
         .widget-group > ul > li { margin: 0; }
         .widget-group > ul > li + li { border-top: 1px solid var(--admin-border); }
@@ -2697,7 +2700,7 @@
         .widget-group > ul > li > a:hover { background: var(--admin-hover); color: var(--admin-text); }
         .widget-group > ul > li > a:hover > i:first-child { color: var(--admin-accent); }
         .widget-group.no-card-bg > ul { background: transparent; box-shadow: none; }
-        .widget-group h2, .composite-pane h2 { margin: .6rem 0 .7rem; font-size: 1.25rem; }
+        .composite-pane h2 { margin: .6rem 0 .7rem; font-size: 1.25rem; }
         .widget-icon { font-size: 2rem; }
         {# The dashboard card every bundle's widget can take (omnibase/ledger's and
            omnibase/estate's do): .dash-card, its .dash-card-head above the card -
@@ -2707,9 +2710,9 @@
            .dash-empty a quiet centred empty state. A .dash-card--compact sits
            two to a row on a small tablet, one on a phone. #}
         .dash-card { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: var(--widget-height, 0); }
-        .dash-card-head { display: flex; align-items: center; gap: .45rem; min-height: 1.9rem; margin: 0 0 .55rem; padding: 0 .1rem; }
+        .dash-card-head { display: flex; align-items: flex-start; gap: .45rem; min-height: var(--dash-head-h, 2.6rem); margin: 0 0 .55rem; padding: 0 .1rem; }
         .dash-card-titles { display: grid; gap: .05rem; min-width: 0; }
-        .dash-card-title { margin: 0; font-size: var(--admin-fs-md); font-weight: 600; color: var(--admin-text); line-height: var(--admin-lh-tight); min-width: 0; }
+        .dash-card-title { margin: 0; font-size: var(--admin-fs-md); font-weight: 600; color: var(--admin-text); line-height: 1.5rem; min-width: 0; }
         .dash-card-sub { font-size: var(--admin-fs-xs); color: var(--admin-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
         .dash-card-actions { margin-left: auto; display: inline-flex; align-items: center; gap: .15rem; flex: none; }
         .dash-card-action { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 8px; color: var(--admin-muted); text-decoration: none; font-size: .82rem; }
@@ -2719,7 +2722,7 @@
         .dash-card--compact .dash-card-sub { white-space: normal; }
         .dash-card-panel { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: var(--admin-card-radius); box-shadow: var(--admin-card-shadow); padding: var(--admin-space-2) var(--admin-space-5); color: var(--admin-text); }
         .widget-block.no-card-bg .dash-card-panel { background: transparent; box-shadow: none; padding: 0; }
-        body.is-customizing .dash-card-head { padding-right: 7rem; }
+        body.is-customizing .dash-card-head, body.is-customizing .widget-group > .widget-group-title { padding-right: 7rem; }
         .dash-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
         .dash-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--admin-space-1) var(--admin-space-3); padding: var(--admin-space-3) 0; border-radius: 0; font-size: var(--admin-fs-sm); color: var(--admin-text); text-decoration: none; }
         .dash-rows > * + * > .dash-row, .dash-rows > .dash-row + .dash-row { border-top: 1px solid var(--admin-border); }

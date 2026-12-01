@@ -110,8 +110,9 @@
 {# The mosaic: the cards packed by their real height, a tall one beside two short ones and nothing left empty
    under a short card (a flex line takes its tallest card's height). A grid of fine rows, each card spanning the
    rows its content needs - measured here and again whenever it changes (a chart drawn, a period chosen) - and
-   `dense` packing filling a gap with a later card that fits. Not while customizing (the drag and the resize
-   handles work on the flex line), nor below two columns: the flex line then, as without the script. #}
+   `dense` packing filling a gap with a later card that fits - while customizing too, so what is arranged is what
+   is seen (the drag reorders the cards, the resize handle changes their span: the mosaic follows). Below two
+   columns, the flex line, as without the script. #}
 <style>
     .widget-grid.is-mosaic { display: grid; grid-template-columns: repeat(var(--mosaic-columns), minmax(0, 1fr)); grid-auto-rows: var(--mosaic-row);
                              grid-auto-flow: row dense; column-gap: var(--mosaic-gap); row-gap: 0; align-items: start; --mosaic-row: 4px; --mosaic-gap: 1.5rem; }
@@ -129,7 +130,7 @@
         function layout() {
             frame = 0;
             var gap = px('1.5rem'), columns = Math.min(asked, Math.floor((grid.clientWidth + gap) / (240 + gap)));
-            if (document.body.classList.contains('is-customizing') || columns < 2) { grid.classList.remove('is-mosaic'); return; }
+            if (columns < 2) { grid.classList.remove('is-mosaic'); return; }
             grid.classList.add('is-mosaic');
             grid.style.setProperty('--mosaic-columns', String(columns));
             var row = parseFloat(getComputedStyle(grid).getPropertyValue('--mosaic-row')) || 4;
