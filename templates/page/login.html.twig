@@ -47,9 +47,13 @@
         }
         * { box-sizing: border-box; }
         html { font-size: 15px; }
-        body { margin: 0; font-size: 15px; line-height: 1.5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+        {# The card centred in a box of its own, not by the body: anything a page gets appended to its body (the
+           profiler's toolbar, a password manager's or the browser's overlay, a notification) used to become the
+           card's flex neighbour for a moment and push it aside - the sign-in flickered sideways. #}
+        body { margin: 0; font-size: 15px; line-height: 1.5;
                background: var(--admin-bg); color: var(--admin-text); -webkit-font-smoothing: antialiased;
                font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
         :focus-visible { outline: 2px solid var(--admin-focus); outline-offset: 2px; }
         .login-card { width: 100%; max-width: 360px; background: var(--admin-surface); border: 1px solid var(--admin-border);
                       border-radius: 10px; padding: 2rem; box-shadow: 0 1px 2px rgba(17, 20, 38, .05), 0 12px 32px rgba(17, 20, 38, .06); }
@@ -81,6 +85,7 @@
     <style id="admin-theme">{{ admin_theme_css() }}</style>
 </head>
 <body>
+<main class="login-page">
 <div class="login-card">
     <div class="login-brand">
         {% if logo %}
@@ -91,11 +96,10 @@
         <h1>{{ page_title|default(app.site.title ?? 'login.title'|trans({}, 'admin')) }}</h1>
     </div>
 
+    {# The `demo` environment: one slide for each account, what to type (omnibase 7.3; outside the form). #}
+    {{ include("@Base/demo/_notice.html.twig", ignore_missing = true) }}
     {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
         <input type="hidden" name="_target_path" value="{{ target_path|default(app.referrer) }}">
-
-        {# The `demo` environment: that it is one, and what an account signs in with (omnibase 7.3). #}
-        {{ include("@Base/demo/_notice.html.twig", ignore_missing = true) }}
 
         {% if error is defined and error %}
             <div class="login-error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
@@ -132,5 +136,6 @@
         <a href="{{ path(app.site.index) }}"><i class="fa-solid fa-arrow-left"></i> {{ 'login.back_to_site'|trans({}, 'admin') }}</a>
     </div>
 </div>
+</main>
 </body>
 </html>

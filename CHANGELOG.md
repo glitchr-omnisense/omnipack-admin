@@ -4,6 +4,9 @@
 
 - The back office's sign-in page says, in the demo environment, that it is one and what an account signs in with
   (omnisense/omnibase 7.3's `@Base/demo/_notice.html.twig`; an older core prints nothing).
+- The sign-in card centred in a box of its own (`.login-page`), not by the body: anything appended to the body (the
+  profiler's toolbar, a password manager's overlay) became the card's flex neighbour and pushed it sideways - the page
+  flickered.
 
 ## 2.1.1
 
