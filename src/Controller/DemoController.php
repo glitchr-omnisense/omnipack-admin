@@ -5,7 +5,6 @@ namespace Base\Admin\Controller;
 use Base\Admin\Context\AdminContext;
 use Base\Admin\Menu\MenuBuilder;
 use Base\Demo\DemoAccountRegistry;
-use Base\Demo\DemoMode;
 use Base\Demo\DemoSwitches;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -31,21 +30,11 @@ class DemoController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly AdminContext $adminContext,
         private readonly MenuBuilder $menuBuilder,
-        private readonly ?DemoMode $mode = null,
     ) {
-    }
-
-    /** Switched off (base.demo.enabled): no such screen, as without omnibridge/demo. */
-    private function denyUnlessRunning(): void
-    {
-        if (null !== $this->mode && !$this->mode->isActive()) {
-            throw $this->createNotFoundException();
-        }
     }
 
     public function index(): Response
     {
-        $this->denyUnlessRunning();
         $this->denyAccessUnlessGranted('ROLE_SUPERADMIN');
 
         $offered = $this->accounts->offered();
@@ -68,7 +57,6 @@ class DemoController extends AbstractController
     /** One account switched (identifier, open = 1 or 0), or every back-office account at once (scope = back_office). */
     public function switch(Request $request): RedirectResponse
     {
-        $this->denyUnlessRunning();
         $this->denyAccessUnlessGranted('ROLE_SUPERADMIN');
         if (!$this->isCsrfTokenValid(self::TOKEN, $request->request->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid token.');

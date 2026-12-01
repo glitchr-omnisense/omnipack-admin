@@ -186,7 +186,7 @@ return function (ContainerConfigurator $configurator) {
     // « Démonstration »: omnibridge/demo's switches, where it is installed (omnibase 8.0).
     if (class_exists(\Base\Demo\DemoSwitches::class)) {
         $services->set(\Base\Admin\Controller\DemoController::class)
-            ->args([service(\Base\Demo\DemoSwitches::class), service(\Base\Demo\DemoAccountRegistry::class), service('translator'), service(\Base\Admin\Context\AdminContext::class), service(\Base\Admin\Menu\MenuBuilder::class), service(\Base\Demo\DemoMode::class)->nullOnInvalid()])
+            ->args([service(\Base\Demo\DemoSwitches::class), service(\Base\Demo\DemoAccountRegistry::class), service('translator'), service(\Base\Admin\Context\AdminContext::class), service(\Base\Admin\Menu\MenuBuilder::class)])
             ->call('setContainer', [$controllerServiceLocator])
             ->public(true)
             ->tag('controller.service_arguments');
@@ -289,7 +289,6 @@ return function (ContainerConfigurator $configurator) {
             tagged_iterator('base.admin.dashboard_controller'),
             service(\Base\Admin\Security\CrudAccessChecker::class),
             service('security.csrf.token_manager')->nullOnInvalid(),
-            class_exists(\Base\Demo\DemoMode::class) ? service(\Base\Demo\DemoMode::class)->nullOnInvalid() : null,
         ]);
 
     // The system pages (settings, API keys) and the sections that fill them:

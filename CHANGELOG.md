@@ -3,9 +3,8 @@
 ## 2.3.0
 
 - For omnisense/omnibase 8.0 too (`^7.0|^8.0`), which moved the demonstration into **omnibridge/demo** (suggested):
-  the « Démonstration » screen and its menu entry need its switches as before, and are gone while its
-  `base.demo.enabled` is off (`MenuBuilder` and `DemoController` take its `DemoMode`, optional; the screen answers
-  404). The banner and the sign-in note are the package's templates, included as before (`ignore_missing`).
+  the « Démonstration » screen, its menu entry, the banner and the sign-in note are there where the package is
+  installed, as with 7.3's core (`class_exists`, `ignore_missing`); nothing else changes.
 
 ## 2.2.0
 
