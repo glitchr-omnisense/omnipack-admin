@@ -94,6 +94,9 @@
     {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
         <input type="hidden" name="_target_path" value="{{ target_path|default(app.referrer) }}">
 
+        {# The `demo` environment: that it is one, and what an account signs in with (omnibase 7.3). #}
+        {{ include("@Base/demo/_notice.html.twig", ignore_missing = true) }}
+
         {% if error is defined and error %}
             <div class="login-error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
         {% endif %}

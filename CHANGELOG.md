@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0
+
+- The back office's sign-in page says, in the demo environment, that it is one and what an account signs in with
+  (omnisense/omnibase 7.3's `@Base/demo/_notice.html.twig`; an older core prints nothing).
+
 ## 2.1.1
 
 - A CRUD form draws omnibase's password with its own row (`password2_row`): the lock, the strength bars, the hints and
