@@ -51,9 +51,14 @@ abstract class AbstractDashboardController extends AbstractController
         $this->adminContext->setMainMenu($menu);
         $this->adminContext->setUserMenu($this->menuBuilder->resolve($this->toArray($this->configureUserMenu())));
 
+        // The greeting first, above the application's cards (as configureDashboardBlockItems() says); the other
+        // built-in blocks after them.
+        $blocks = $this->toArray($this->configureDashboardBlockItems());
+        $greeting = array_filter($blocks, static fn ($item): bool => 'welcome' === $item->getBlockName());
         $widgetItems = array_merge(
+            array_values($greeting),
             $this->toArray($this->configureWidgetItems()),
-            $this->toArray($this->configureDashboardBlockItems()),
+            array_values(array_diff_key($blocks, $greeting)),
         );
         $widgets = $this->menuBuilder->resolve($widgetItems, LayoutScope::DASHBOARD);
 
