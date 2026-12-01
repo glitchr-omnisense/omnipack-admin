@@ -1,0 +1,68 @@
+{% extends '@Admin/layout.html.twig' %}
+
+{# « Démonstration » (Base\Admin\Controller\DemoController): which demonstration accounts may sign in. #}
+{% block page_title %}{{ 'page.demo.title'|trans({}, 'admin') }}{% endblock %}
+
+{% block content_header %}
+<div class="admin-header">
+    <span class="admin-header-icon"><i class="fa-solid fa-masks-theater"></i></span>
+    <div class="admin-header-titles">
+        <h1>{{ 'page.demo.title'|trans({}, 'admin') }}</h1>
+        <div class="admin-header-subtitle">{{ 'page.demo.description'|trans({}, 'admin') }}</div>
+    </div>
+    <div class="global-actions">
+        <button class="btn" type="submit" form="demo-close-back-office"><i class="fa-solid fa-lock"></i> {{ 'page.demo.close_back_office'|trans({}, 'admin') }}</button>
+        <button class="btn btn-primary" type="submit" form="demo-open-back-office"><i class="fa-solid fa-lock-open"></i> {{ 'page.demo.open_back_office'|trans({}, 'admin') }}</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+{% for scope, open in {'demo-close-back-office': '0', 'demo-open-back-office': '1'} %}
+<form id="{{ scope }}" method="post" action="{{ path('admin_demo_switch') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('admin-demo') }}">
+    <input type="hidden" name="scope" value="back_office">
+    <input type="hidden" name="open" value="{{ open }}">
+</form>
+{% endfor %}
+<style>
+    .demo-switches td.demo-switch { text-align: right; }
+    .demo-switches td.demo-switch form { display: inline; }
+    .demo-switches .demo-state { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; }
+    .demo-switches .demo-state.is-open { color: var(--admin-success, #1f8a4c); }
+    .demo-switches .demo-state.is-closed { opacity: .6; }
+    .demo-switches code { font-weight: 600; }
+</style>
+<div class="card">
+    <table class="datagrid demo-switches">
+        <thead>
+            <tr>
+                <th>{{ 'page.demo.account'|trans({}, 'admin') }}</th>
+                <th>{{ 'page.demo.identifier'|trans({}, 'admin') }}</th>
+                <th>{{ 'page.demo.kind'|trans({}, 'admin') }}</th>
+                <th>{{ 'page.demo.state'|trans({}, 'admin') }}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}
+            <tr data-demo-switch="{{ row.identifier }}">
+                <td>{{ row.label|trans }}</td>
+                <td><code>{{ row.identifier }}</code></td>
+                <td>{{ (row.public ? 'page.demo.public' : 'page.demo.back_office')|trans({}, 'admin') }}</td>
+                <td><span class="demo-state {{ row.open ? 'is-open' : 'is-closed' }}"><i class="fa-solid {{ row.open ? 'fa-circle-check' : 'fa-circle-minus' }}"></i> {{ (row.open ? 'page.demo.open' : 'page.demo.closed_state')|trans({}, 'admin') }}</span></td>
+                <td class="demo-switch">
+                    <form method="post" action="{{ path('admin_demo_switch') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin-demo') }}">
+                        <input type="hidden" name="identifier" value="{{ row.identifier }}">
+                        <input type="hidden" name="open" value="{{ row.open ? '0' : '1' }}">
+                        <button class="btn{{ row.open ? '' : ' btn-primary' }}" type="submit">{{ (row.open ? 'page.demo.close' : 'page.demo.open_one')|trans({}, 'admin') }}</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="text-muted" style="margin-top: .75rem;">{{ 'page.demo.help'|trans({}, 'admin') }}</p>
+{% endblock %}

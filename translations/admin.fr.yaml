@@ -199,6 +199,7 @@ menu:
     logout: Déconnexion
     leaves_admin: ouvre la page sur le site (quitte l'administration)
     dashboard: Tableau de bord
+    demo: Démonstration
 
 flash:
     created: L'élément a été créé.
@@ -412,3 +413,22 @@ text_override:
     value: Nouveau texte
     value_help: "Gardez les {accolades} telles quelles : elles reçoivent un nom, un nombre, une date."
     updated_at: Modifié le
+
+page.demo:
+    title: "Démonstration"
+    description: "Les comptes de démonstration qui peuvent se connecter. Gardé hors de la base : la remise à zéro de la nuit ne le change pas."
+    open_back_office: "Ouvrir l'administration"
+    close_back_office: "Fermer l'administration"
+    account: "Compte"
+    identifier: "Identifiant"
+    kind: "Type"
+    state: "État"
+    public: "Public"
+    back_office: "Administration"
+    open: "Ouvert"
+    closed_state: "Fermé"
+    close: "Fermer"
+    open_one: "Ouvrir"
+    opened: "Ouvert : %count% compte(s)."
+    closed: "Fermé : %count% compte(s)."
+    help: "Un compte de l'administration ouvert se connecte avec son identifiant comme mot de passe : tout visiteur de la démonstration peut alors y entrer. Refermez-le après une présentation. Un compte public fermé n'est plus proposé et ne se connecte plus."

@@ -59,7 +59,7 @@ return function (ContainerConfigurator $configurator) {
         ->arg('$urlPrefix', '/admin');
 
     $services->set(AdminRouteLoader::class)
-        ->args([service(AdminRouteRegistry::class)])
+        ->args([service(AdminRouteRegistry::class), '%kernel.environment%'])
         ->tag('routing.loader');
 
     $services->set(AdminUrlGenerator::class)
@@ -182,6 +182,14 @@ return function (ContainerConfigurator $configurator) {
         ->call('setContainer', [$controllerServiceLocator])
         ->public(true)
         ->tag('controller.service_arguments');
+
+    if (class_exists(\Base\Demo\DemoSwitches::class)) {
+        $services->set(\Base\Admin\Controller\DemoController::class)
+            ->args([service(\Base\Demo\DemoSwitches::class), service(\Base\Demo\DemoAccountRegistry::class), service('translator'), service(\Base\Admin\Context\AdminContext::class), service(\Base\Admin\Menu\MenuBuilder::class)])
+            ->call('setContainer', [$controllerServiceLocator])
+            ->public(true)
+            ->tag('controller.service_arguments');
+    }
 
     $services->set(\Base\Admin\Controller\TrashController::class)
         ->args([service(\Base\Service\TrashManager::class), service(\Base\Database\Repository\Repositories::class), service('translator'), service(\Base\Admin\Context\AdminContext::class), service(\Base\Admin\Menu\MenuBuilder::class)])

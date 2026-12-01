@@ -142,6 +142,16 @@ class MenuBuilder
 
         $items[] = MenuItemFactory::linkToRoute('user_settings', [], $this->translator->trans('menu.settings', [], 'admin'), 'fa-solid fa-user-gear');
 
+        // « Démonstration »: routed in the `demo` environment alone (AdminRouteLoader), the super-administrator's.
+        if ($this->authorizationChecker->isGranted('ROLE_SUPERADMIN')) {
+            try {
+                $this->urlGenerator->generate('admin_demo');
+                $items[] = MenuItemFactory::linkToRoute('admin_demo', [], $this->translator->trans('menu.demo', [], 'admin'), 'fa-solid fa-masks-theater');
+            } catch (\Symfony\Component\Routing\Exception\RouteNotFoundException) {
+                // not a demonstration
+            }
+        }
+
         $items[] = MenuItemFactory::linkToRoute('security_logout', $this->logoutParameters(), $this->translator->trans('menu.logout', [], 'admin'), 'fa-solid fa-arrow-right-from-bracket');
 
         return $this->resolve($items);

@@ -2,6 +2,9 @@
 
 ## 2.2.0
 
+- « Démonstration » (`/admin/demo`, `DemoController`): the super-administrator's screen, in the `demo` environment
+  alone, switching which demonstration accounts may sign in - one by one, or the back office's at once (omnisense/
+  omnibase 7.3's `Base\Demo\DemoSwitches`, kept outside the database). In the account menu for the super-administrator.
 - The back office's sign-in page says, in the demo environment, that it is one and what an account signs in with
   (omnisense/omnibase 7.3's `@Base/demo/_notice.html.twig`; an older core prints nothing).
 - The sign-in card centred in a box of its own (`.login-page`), not by the body: anything appended to the body (the

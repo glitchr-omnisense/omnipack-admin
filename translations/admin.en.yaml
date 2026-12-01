@@ -199,6 +199,7 @@ menu:
     logout: Sign out
     leaves_admin: opens the page on the site (leaves the back office)
     dashboard: Dashboard
+    demo: Demonstration
 
 flash:
     created: The item has been created.
@@ -412,3 +413,22 @@ text_override:
     value: New text
     value_help: "Keep the {braces} as they are: they receive a name, a number, a date."
     updated_at: Updated
+
+page.demo:
+    title: "Demonstration"
+    description: "The demonstration accounts that may sign in. Kept outside the database: the nightly reset leaves it as it is."
+    open_back_office: "Open the back office"
+    close_back_office: "Close the back office"
+    account: "Account"
+    identifier: "Identifier"
+    kind: "Kind"
+    state: "State"
+    public: "Public"
+    back_office: "Back office"
+    open: "Open"
+    closed_state: "Closed"
+    close: "Close"
+    open_one: "Open"
+    opened: "Opened: %count% account(s)."
+    closed: "Closed: %count% account(s)."
+    help: "An open back-office account signs in with its identifier as password: any visitor of the demonstration can then enter it. Close it after a presentation. A closed public account is no more offered nor signed in."

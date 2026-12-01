@@ -32,9 +32,9 @@ class AdminRouteLoader extends Loader
     public const TYPE = 'base_admin';
 
 
-    public function __construct(protected readonly AdminRouteRegistry $registry)
+    public function __construct(protected readonly AdminRouteRegistry $registry, ?string $environment = null)
     {
-        parent::__construct();
+        parent::__construct($environment);
     }
 
     public function supports(mixed $resource, ?string $type = null): bool
@@ -106,6 +106,7 @@ class AdminRouteLoader extends Loader
         $this->addRevisionRoute($routes, $prefix);
         $this->addTrashRoutes($routes, $prefix);
         $this->addHoursRoutes($routes, $prefix);
+        $this->addDemoRoutes($routes, $prefix);
 
         return $routes;
     }
@@ -378,5 +379,17 @@ class AdminRouteLoader extends Loader
         $routes->add('admin_apikey', new Route($prefix.'/api-key', ['_controller' => $controller.'::apiKey'], [], [], '', [], ['GET', 'POST']));
         $routes->add('admin_settings_quick', new Route($prefix.'/settings/quick', ['_controller' => $controller.'::settingsQuick'], [], [], '', [], ['POST']));
         $routes->add('admin_settings_theme', new Route($prefix.'/settings/theme', ['_controller' => $controller.'::themePreview'], [], [], '', [], ['GET']));
+    }
+
+    /**
+     * « Démonstration » (DemoController): in the `demo` environment alone, with omnisense/omnibase 7.3's switches.
+     */
+    private function addDemoRoutes(RouteCollection $routes, string $prefix): void
+    {
+        if ('demo' !== $this->env || !class_exists(\Base\Demo\DemoSwitches::class)) {
+            return;
+        }
+        $routes->add('admin_demo', new Route($prefix.'/demo', ['_controller' => \Base\Admin\Controller\DemoController::class.'::index'], [], [], '', [], ['GET']));
+        $routes->add('admin_demo_switch', new Route($prefix.'/demo/switch', ['_controller' => \Base\Admin\Controller\DemoController::class.'::switch'], [], [], '', [], ['POST']));
     }
 }
