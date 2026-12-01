@@ -47,8 +47,8 @@ destroys it; the revisions page gives an older value of a versioned field.
 |---|---|
 | `admin_url(controller, action = 'index', entityId = null, parameters = {})` | A CRUD page's address |
 | `admin_action_url(action, entity, controller)` | An action's address for a row: its URL callable, its static URL, else its CRUD action's route |
-| `admin_action_post(action, controller)` | Whether the action runs an `#[AdminAction]` route that takes no GET (drawn as a form posting its token) |
-| `admin_action_token_id(method)` | `admin-action-<method>` |
+| `admin_action_post(action, controller)` | Whether the action runs a `#[CrudAction]` route (a class of its own or a method) that takes no GET (drawn as a form posting its token) |
+| `crud_action_token_id(name)` | `admin-action-<name>` (`admin_action_token_id()`, its 2.2 name, still answers) |
 | `admin_action_order(actions, stored = [])` | The actions in the order stored |
 | `admin_context()` | The `AdminContext` of the page, built from the default menus for a screen that passed none |
 | `admin_menu_current()` | The selected menu item (the longest prefix of the current path) |
@@ -73,7 +73,7 @@ administrators active within `User::getOnlineDelay()`, the most recent first.
 | Event | Listener | Priority | Effect |
 |---|---|---|---|
 | `kernel.request` | `ActiveAdminsSubscriber::onKernelRequest` | 4 | Sets `admin_active_users` |
-| `kernel.controller` | `AdminActionSubscriber::onKernelController` | 0 | Runs the CRUD's gate before an `#[AdminAction]` method |
+| `kernel.controller` | `AdminActionSubscriber::onKernelController` | 0 | Runs the CRUD's gate before a `#[CrudAction]` (a class: the CRUD of its route's `_crud`; a method: its controller) |
 | `kernel.response` | `NestHeaderSubscriber::onKernelResponse` | 0 | Adds `X-Transparent-Nest` to the back office's pages (path under `/admin`, route `admin` or `admin_*`) and to routes with `defaults: {_nest: true}` |
 
 ## The voter

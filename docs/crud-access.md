@@ -35,7 +35,7 @@ On the controller, the attribute opens the seven actions above to
 arguments:
 
 ```php
-#[OpenToAdmins(actions: ['publish', 'duplicate'])]   // the CRUD's own #[AdminAction] methods as well
+#[OpenToAdmins(actions: ['publish', 'duplicate'])]   // the CRUD's own actions (#[CrudAction] names) as well
 #[OpenToAdmins(role: 'ROLE_STAFF')]                  // another role than ROLE_ADMIN
 ```
 
@@ -59,7 +59,7 @@ arguments:
 
 - **It is inherited.** An application's CRUD extending a bundle's opened one
   is opened too; an attribute of its own replaces the parent's.
-- **A CRUD's own actions** (`#[AdminAction]`) have no permission unless one is
+- **A CRUD's own actions** (`#[CrudAction]`) have no permission unless one is
   given: naming them in `actions:` gives them the role, as
   `Action::setPermission()` would one by one.
 - **Records, one by one.** The permission is asked again about the record

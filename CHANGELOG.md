@@ -2,6 +2,18 @@
 
 ## 2.2.0
 
+- A CRUD's own actions as pages of their own: `#[CrudAction(path, crud: XCrudController::class)]` on a class with
+  `__invoke()` (`src/Controller/Admin/<Entity>/<Action>.php`), its services in its constructor, extending
+  `Base\Admin\Controller\AbstractCrudAction` for its CRUD's helpers (`findEntity()`, `redirectToIndex()`,
+  `renderCrud()`, `crudUrl()`, `unitOfWork()`...). Its name is `name:` or the class's (`MarkDone`: `markDone`): the
+  route's name and path, the token id (`admin-action-<name>`), `linkToCrudAction()` and `#[OpenToAdmins]` stay those
+  of the method it replaces. Routed by `AdminRouteLoader` before the `{entityId}` catch-all, gated by
+  `AdminActionSubscriber` with the CRUD of its route (an application's CRUD extending a bundle's has its actions),
+  checked when the container compiles (`AdminRoutePass`: a CRUD named, `__invoke()`, no built-in's or other
+  action's name). The complaints' `handle`, `dismiss`, `reopen` are classes now. `crud_action_token_id()` in Twig
+  (`admin_action_token_id()` still answers); `AdminRouteRegistry::getCrudActions()` / `getCrudAction()`.
+- `#[AdminAction]` is deprecated (removed in 3.0): a subclass of `#[CrudAction]`, every method carrying it works as
+  before; `#[CrudAction]` on a method too.
 - A list's row buttons always in columns: an action a row does not offer (« Traitée » on a deadline already done)
   keeps its slot, invisible (hidden on a phone's cards).
 - Every dashboard card's head the same height (a title and its muted line, present or not): the panels of a row start

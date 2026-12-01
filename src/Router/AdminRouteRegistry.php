@@ -2,6 +2,7 @@
 
 namespace Base\Admin\Router;
 
+use Base\Admin\Attribute\CrudAction;
 use Symfony\Component\String\Inflector\EnglishInflector;
 
 /**
@@ -37,10 +38,14 @@ class AdminRouteRegistry
      *                 just Base\Admin\Controller\DashboardController (the
      *                 package's zero-config default) plus, optionally, one
      *                 app-defined dashboard controller
+     * @param string[] $crudActionFqcns every class carrying #[CrudAction]
+     *                 (tagged base.admin.crud_action) - a CRUD's actions
+     *                 written as pages of their own
      */
-    public function __construct(array $controllerFqcns = [], array $dashboardControllerFqcns = [], protected readonly string $urlPrefix = '/admin')
+    public function __construct(array $controllerFqcns = [], array $dashboardControllerFqcns = [], protected readonly string $urlPrefix = '/admin', array $crudActionFqcns = [])
     {
         self::$current = $this;
+        $this->crudActionFqcns = array_values(array_unique($crudActionFqcns));
 
         // cross-bundle override: when an App\ controller and a bundle
         // controller resolve to the same slug (same entity or same entity
@@ -85,6 +90,52 @@ class AdminRouteRegistry
     public function getControllers(): array
     {
         return $this->controllers;
+    }
+
+    /** @var string[] */
+    protected array $crudActionFqcns = [];
+
+    /** @var array<string, array<string, array{class: class-string, attribute: CrudAction}>> CRUD FQCN => its class actions */
+    protected array $crudActions = [];
+
+    /**
+     * The actions of a CRUD written as classes of their own (#[CrudAction(crud: ...)]),
+     * by name: the ones naming this CRUD or one it extends - an application's CRUD
+     * replacing a bundle's keeps the bundle's actions, as it keeps its methods.
+     *
+     * @return array<string, array{class: class-string, attribute: CrudAction}> name => class and attribute
+     */
+    public function getCrudActions(string $crudFqcn): array
+    {
+        if (!isset($this->crudActions[$crudFqcn])) {
+            $actions = [];
+            foreach ($this->crudActionFqcns as $class) {
+                $attribute = CrudAction::ofClass($class);
+                if (null === $attribute || null === $attribute->crud || !is_a($crudFqcn, $attribute->crud, true)) {
+                    continue;
+                }
+                $name = $attribute->nameFor($class);
+                // the closest CRUD wins: an application's action of the same name replaces the bundle's
+                $current = $actions[$name] ?? null;
+                if (null === $current || is_subclass_of($attribute->crud, (string) $current['attribute']->crud)) {
+                    $actions[$name] = ['class' => $class, 'attribute' => $attribute];
+                }
+            }
+            ksort($actions);
+            $this->crudActions[$crudFqcn] = $actions;
+        }
+
+        return $this->crudActions[$crudFqcn];
+    }
+
+    /**
+     * A CRUD's own action by name, a public method of the CRUD (#[CrudAction],
+     * #[AdminAction]) or a class of its own; null for the built-in actions and
+     * any other name.
+     */
+    public function getCrudAction(string $crudFqcn, string $name): ?CrudAction
+    {
+        return CrudAction::of($crudFqcn, $name) ?? ($this->getCrudActions($crudFqcn)[$name]['attribute'] ?? null);
     }
 
     public function getUrlPrefix(): string

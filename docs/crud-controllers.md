@@ -148,20 +148,19 @@ and, for an entity with an address on the site, a link to it. `Base\Admin\Config
 (`Action::NEW`, `EDIT`, `DELETE`, `DETAIL`, `INDEX`, `BATCH_DELETE`,
 `SAVE_AND_RETURN`, `SAVE_AND_CONTINUE`, `SAVE_AND_ADD_ANOTHER`).
 
-## A CRUD's own actions: `#[AdminAction]`
+## A CRUD's own actions: `#[CrudAction]`
 
-A public method with `Base\Admin\Attribute\AdminAction` is one more route of the
-CRUD, named like the built-in ones (`admin_crud_<slug>_<method>`), and
-`AdminActionSubscriber` runs the CRUD's gate before it: the entity permission,
-the action's permission, a disabled action's 404 and, for a method that writes,
-the CSRF token.
+An action of a CRUD's own - a button that does something else than show, create,
+edit or delete - is a page of its own: one class beside the CRUD,
+`src/Controller/Admin/<Entity>/<Action>.php`, with `Base\Admin\Attribute\CrudAction`
+naming its CRUD and `__invoke()`. It is one more route of the CRUD, named like the
+built-in ones (`admin_crud_<slug>_<name>`), and `AdminActionSubscriber` runs the
+CRUD's gate before it: the entity permission, the action's permission, a disabled
+action's 404 and, for a route that writes, the CSRF token. The CRUD keeps the button
+(`configureActions()`).
 
 ```php
-use Base\Admin\Attribute\AdminAction;
-use Base\Admin\Config\Action;
-use Base\Admin\Config\Actions;
-use Symfony\Component\HttpFoundation\Response;
-
+// ExchangeRateCrudController
 public function configureActions(Actions $actions): Actions
 {
     return parent::configureActions($actions)
@@ -170,27 +169,70 @@ public function configureActions(Actions $actions): Actions
             ->linkToCrudAction('refreshRates')
             ->askConfirmation('Fetch today\'s rates now?'));
 }
+```
 
-#[AdminAction('/refresh')]
-public function refreshRates(): Response
+```php
+// src/Controller/Admin/ExchangeRate/RefreshRates.php
+namespace App\Controller\Admin\ExchangeRate;
+
+use Base\Admin\Attribute\CrudAction;
+use Base\Admin\Controller\AbstractCrudAction;
+use Symfony\Component\HttpFoundation\Response;
+
+#[CrudAction('/refresh', crud: ExchangeRateCrudController::class)]
+final class RefreshRates extends AbstractCrudAction
 {
-    // gate and CSRF token already checked
-    $this->rates->refresh();
-    $this->addFlash('success', 'Rates refreshed.');
+    public function __construct(private readonly ExchangeRates $rates)
+    {
+    }
 
-    return $this->redirectToIndex();
+    public function __invoke(): Response
+    {
+        // gate and CSRF token already checked
+        $this->rates->refresh();
+        $this->addFlash('success', 'Rates refreshed.');
+
+        return $this->redirectToIndex();
+    }
 }
 ```
 
 | Argument | Default | Effect |
 |---|---|---|
-| `path` | `null`: `/<kebab-cased method>` | Relative to the CRUD's address; a path holding `{entityId}` makes it a record's action (the method takes `string $entityId` and loads it with `$this->findEntity($entityId)`) |
+| `path` | `null`: `/<kebab-cased name>` | Relative to the CRUD's address; a path holding `{entityId}` makes it a record's action (`__invoke()` takes `string $entityId` and loads it with `$this->findEntity($entityId)`) |
 | `methods` | `['POST']` | The HTTP methods of the route; one that takes no GET is drawn as a small form (its token, a button, the confirmation) instead of a link |
-| `csrf` | `true` | Check the token (`admin-action-<method>`, posted as `_token` or an `X-CSRF-Token` header) before a writing method runs |
+| `csrf` | `true` | Check the token (`admin-action-<name>`, posted as `_token` or an `X-CSRF-Token` header) before a writing request runs |
 | `requirements` | `[]` | More route requirements |
+| `crud` | - (required on a class) | The CRUD controller it belongs to; an application's CRUD extending it has the action too |
+| `name` | the class's short name, first letter lower-case (`RefreshRates`: `refreshRates`) | What `linkToCrudAction()`, `#[OpenToAdmins(actions: [...])]`, `Actions::setPermission()`, the route name and the token id use |
 
-The marketplace's `exchange_rates/refreshRates`, the invoices' `send`, `markPaid`,
+`Base\Admin\Controller\AbstractCrudAction` gives the action its CRUD's helpers, the
+CRUD as routed (an application's one replacing a bundle's included):
+`findEntity($entityId)`, `redirectToIndex()`, `redirectToDetail($entityOrId)`,
+`renderCrud($template, $parameters)` (the page in the CRUD's frame), `crudUrl($action,
+$entityOrId, $parameters)`, `unitOfWork()`, `repositories()`, `adminContext()`,
+`getCrud()`; and everything of Symfony's `AbstractController` (`addFlash()`,
+`isGranted()`, `getUser()`...). Its services come by its constructor. An invokable
+class that does not extend it is routed and gated the same way.
+
+A pack's `config/services.php` loads its `Controller/Admin/` directory autowired and
+autoconfigured: the attribute tags the class (`base.admin.crud_action`), which
+`AdminRoutePass` hands to the registry and checks - a CRUD named, `__invoke()`, a name
+that is no built-in action's nor another action's of the same CRUD.
+
+The marketplace's `exchange_rates/refreshRates`, the invoices' `send`, `paid`,
 `credit` and the complaints' `handle`, `dismiss`, `reopen` are such actions.
+
+### From a method (2.2)
+
+`#[AdminAction]` on a public method of the CRUD is deprecated (removed in 3.0); it
+still works, as does `#[CrudAction]` on a method. Moving one to a class changes no
+name: the class is the method's name with a capital (`markDone()` -> `MarkDone`),
+the attribute keeps its path and methods and adds `crud:`, `__invoke()` takes the
+method's arguments, and the services only it used move to its constructor.
+`$this->unitOfWork` becomes `$this->unitOfWork()`, `$this->adminUrlGenerator->setController(static::class)->setAction('x')->generateUrl()`
+becomes `$this->crudUrl('x')`. Route names, paths, token ids, `linkToCrudAction('x')`,
+`#[OpenToAdmins]` names and links stay as they were.
 
 ## `configureFilters(Filters $filters)`
 
@@ -247,7 +289,7 @@ Every registered CRUD gets, under `/admin/<slug>`:
 | `admin_crud_<slug>_delete` | `/admin/<slug>/{entityId}/delete` | POST |
 | `admin_crud_<slug>_toggle` | `/admin/<slug>/{entityId}/toggle` | PATCH |
 | `admin_crud_<slug>_collectionEntries` | `/admin/<slug>/{entityId}/collection/{field}` | GET |
-| `admin_crud_<slug>_<method>` | the `#[AdminAction]`'s path | its methods |
+| `admin_crud_<slug>_<name>` | the `#[CrudAction]`'s path | its methods |
 
 The slug is the controller's namespace after `Crud\` (or its short name), each
 segment kebab-cased and pluralised, a repeated segment collapsed, joined with `/`
