@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0
+
+- For omnisense/omnibase 8.0 too (`^7.0|^8.0`), which moved the demonstration into **omnibridge/demo** (suggested):
+  the « Démonstration » screen and its menu entry need its switches as before, and are gone while its
+  `base.demo.enabled` is off (`MenuBuilder` and `DemoController` take its `DemoMode`, optional; the screen answers
+  404). The banner and the sign-in note are the package's templates, included as before (`ignore_missing`).
+
 ## 2.2.0
 
 - Every dashboard card's head the same height (a title and its muted line, present or not): the panels of a row start

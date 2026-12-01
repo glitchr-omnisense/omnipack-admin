@@ -3942,7 +3942,7 @@
     {% endblock %}
 </head>
 <body>
-{# The demonstration's banner (omnisense/omnibase, the `demo` environment only: it prints nothing anywhere else),
+{# The demonstration's banner (omnibridge/demo where it is installed, the `demo` environment only: it prints nothing anywhere else),
    outside #page so that a navigation does not redraw it. ignore missing: an older omnisense/omnibase has no such partial. #}
 {{ include('@Base/demo/_banner.html.twig', ignore_missing = true) }}
 {# id="page": transparentJS only engages its SPA click/swap handling when

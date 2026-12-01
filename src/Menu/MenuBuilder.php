@@ -40,6 +40,8 @@ class MenuBuilder
         protected readonly iterable $dashboardControllers = [],
         protected readonly ?CrudAccessChecker $crudAccessChecker = null,
         protected readonly ?CsrfTokenManagerInterface $csrfTokenManager = null,
+        /** omnibridge/demo's mode, where it is installed (omnibase 8.0): « Démonstration » while it runs (base.demo.enabled). */
+        protected readonly ?\Base\Demo\DemoMode $demoMode = null,
     ) {
     }
 
@@ -142,8 +144,9 @@ class MenuBuilder
 
         $items[] = MenuItemFactory::linkToRoute('user_settings', [], $this->translator->trans('menu.settings', [], 'admin'), 'fa-solid fa-user-gear');
 
-        // « Démonstration »: routed in the `demo` environment alone (AdminRouteLoader), the super-administrator's.
-        if ($this->authorizationChecker->isGranted('ROLE_SUPERADMIN')) {
+        // « Démonstration »: routed in the `demo` environment alone with omnibridge/demo (AdminRouteLoader), the
+        // super-administrator's; not while the demonstration is switched off (base.demo.enabled).
+        if ((null === $this->demoMode || $this->demoMode->isActive()) && $this->authorizationChecker->isGranted('ROLE_SUPERADMIN')) {
             try {
                 $this->urlGenerator->generate('admin_demo');
                 $items[] = MenuItemFactory::linkToRoute('admin_demo', [], $this->translator->trans('menu.demo', [], 'admin'), 'fa-solid fa-masks-theater');

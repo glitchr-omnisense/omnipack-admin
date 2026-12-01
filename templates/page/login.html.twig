@@ -96,7 +96,7 @@
         <h1>{{ page_title|default(app.site.title ?? 'login.title'|trans({}, 'admin')) }}</h1>
     </div>
 
-    {# The `demo` environment: one slide for each account, what to type (omnibase 7.3; outside the form). #}
+    {# The `demo` environment: the demonstration's note (omnibridge/demo where it is installed; outside the form). #}
     {{ include("@Base/demo/_notice.html.twig", ignore_missing = true) }}
     {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
         <input type="hidden" name="_target_path" value="{{ target_path|default(app.referrer) }}">
