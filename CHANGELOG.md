@@ -2,6 +2,7 @@
 
 ## 2.2.0
 
+- The sidebar: a section's items shifted under it along a thin guide line, the hierarchy seen at a glance.
 - « Démonstration » (`/admin/demo`, `DemoController`): the super-administrator's screen, in the `demo` environment
   alone, switching which demonstration accounts may sign in - one by one, or the back office's at once (omnisense/
   omnibase 7.3's `Base\Demo\DemoSwitches`, kept outside the database). In the account menu for the super-administrator.
