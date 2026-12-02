@@ -2,7 +2,6 @@
 
 namespace Base\Admin\Controller\Crud;
 
-use Base\Admin\Attribute\AdminAction;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Admin\Config\Crud;
@@ -14,8 +13,6 @@ use Base\Field\IdField;
 use Base\Field\TextareaField;
 use Base\Field\TextField;
 use Base\Security\Voter\ComplaintVoter;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Reports ("signalements", Base\Entity\User\Complaint): what a member reported
@@ -23,7 +20,8 @@ use Symfony\Component\HttpFoundation\Response;
  * ComplaintVoter's call - the staff above the person it is about, never that
  * person. Nobody writes one here: they come from the site (a forum, a game
  * world, a comment); the staff marks one handled or dismissed, with an answer,
- * or opens it again. The dashboard tile is ComplaintsWidgetType.
+ * or opens it again (Base\Admin\Controller\Complaint\Handle, Dismiss, Reopen).
+ * The dashboard tile is ComplaintsWidgetType.
  */
 class ComplaintCrudController extends AbstractCrudController
 {
@@ -81,36 +79,5 @@ class ComplaintCrudController extends AbstractCrudController
         }
 
         return $actions;
-    }
-
-    #[AdminAction('/{entityId}/handle')]
-    public function handle(Request $request, string $entityId): Response
-    {
-        return $this->settle($request, $entityId, Complaint::HANDLED, '@admin.complaint.flash.handled');
-    }
-
-    #[AdminAction('/{entityId}/dismiss')]
-    public function dismiss(Request $request, string $entityId): Response
-    {
-        return $this->settle($request, $entityId, Complaint::DISMISSED, '@admin.complaint.flash.dismissed');
-    }
-
-    #[AdminAction('/{entityId}/reopen')]
-    public function reopen(Request $request, string $entityId): Response
-    {
-        return $this->settle($request, $entityId, Complaint::OPEN, '@admin.complaint.flash.reopened');
-    }
-
-    private function settle(Request $request, string $entityId, string $status, string $flash): Response
-    {
-        /** @var Complaint $complaint */
-        $complaint = $this->findEntity($entityId);
-        $this->denyAccessUnlessGranted(ComplaintVoter::HANDLE, $complaint);
-        $user = $this->getUser();
-        $complaint->settle($status, $user instanceof \Base\Entity\User ? $user : null, $request->request->get('answer') ?? $complaint->getAnswer());
-        $this->unitOfWork->flush();
-        $this->addFlash('success', $flash);
-
-        return $this->redirectToIndex();
     }
 }

@@ -56,7 +56,8 @@ return function (ContainerConfigurator $configurator) {
     $services->set(AdminRouteRegistry::class)
         ->arg('$controllerFqcns', [])
         ->arg('$dashboardControllerFqcns', [])
-        ->arg('$urlPrefix', '/admin');
+        ->arg('$urlPrefix', '/admin')
+        ->arg('$crudActionFqcns', []);
 
     $services->set(AdminRouteLoader::class)
         ->args([service(AdminRouteRegistry::class), '%kernel.environment%'])
@@ -108,8 +109,10 @@ return function (ContainerConfigurator $configurator) {
         ->args([service(AdminRouteRegistry::class)])
         ->tag('kernel.event_subscriber');
 
-    // The CRUD gate in front of every #[AdminAction] method.
+    // The CRUD gate in front of every action of a CRUD's own (#[CrudAction]):
+    // the locator of the CRUDs is AdminRoutePass's.
     $services->set(\Base\Admin\EventSubscriber\AdminActionSubscriber::class)
+        ->arg('$crudControllers', null)
         ->tag('kernel.event_subscriber');
 
     $services->set(\Base\Admin\EventSubscriber\ActiveAdminsSubscriber::class)
@@ -313,6 +316,10 @@ return function (ContainerConfigurator $configurator) {
     // Reports (Base\Entity\User\Complaint) and the texts rewritten in the
     // back office (Base\Entity\Layout\TextOverride): CRUD screens and a tile.
     $services->set(\Base\Admin\Controller\Crud\ComplaintCrudController::class)->autowire()->autoconfigure();
+    // its actions (#[CrudAction]): handled, dismissed, opened again
+    foreach ([\Base\Admin\Controller\Complaint\Handle::class, \Base\Admin\Controller\Complaint\Dismiss::class, \Base\Admin\Controller\Complaint\Reopen::class] as $action) {
+        $services->set($action)->autowire()->autoconfigure();
+    }
     $services->set(\Base\Admin\Controller\Crud\TextOverrideCrudController::class)->autowire()->autoconfigure();
     $services->set(\Base\Admin\Widget\ComplaintsWidgetType::class)->autowire()->autoconfigure();
 

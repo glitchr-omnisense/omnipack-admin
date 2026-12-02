@@ -335,7 +335,7 @@ class Action
     /**
      * A question asked before the action runs (the layout's confirm
      * dialog, as for delete) - for an action rendered as a form, i.e. one
-     * whose #[AdminAction] route takes no GET.
+     * whose #[CrudAction] route takes no GET.
      */
     public function askConfirmation(TranslatableInterface|string|null $question): static
     {

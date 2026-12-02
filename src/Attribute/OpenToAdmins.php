@@ -13,7 +13,7 @@ use Base\Enum\UserRole;
  *     #[OpenToAdmins]
  *     class PostCrudController extends AbstractCrudController
  *
- *     #[OpenToAdmins(actions: ['publish', 'duplicate'])]    // and the screen's own #[AdminAction] methods
+ *     #[OpenToAdmins(actions: ['publish', 'duplicate'])]    // and the screen's own actions (#[CrudAction] names)
  *     #[OpenToAdmins(role: 'ROLE_STAFF')]                   // another role than ROLE_ADMIN
  *
  * The default does not change: a CRUD without the attribute stays the
@@ -30,7 +30,7 @@ final class OpenToAdmins
 {
     /**
      * @param string   $role    the role that writes (held directly or through security.role_hierarchy)
-     * @param string[] $actions the CRUD's own actions (#[AdminAction] method names) opened to that role as well
+     * @param string[] $actions the CRUD's own actions (#[CrudAction] names) opened to that role as well
      */
     public function __construct(
         public readonly string $role = UserRole::ADMIN,

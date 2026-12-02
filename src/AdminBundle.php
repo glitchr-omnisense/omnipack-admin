@@ -2,12 +2,14 @@
 
 namespace Base\Admin;
 
+use Base\Admin\Attribute\CrudAction;
 use Base\Admin\Controller\CrudControllerInterface;
 use Base\Admin\DependencyInjection\Compiler\AdminRoutePass;
 use Base\Admin\Widget\DashboardWidgetTypeInterface;
 use Base\Admin\Widget\PaletteDashboardWidgetTypeInterface;
 use Base\Bundle\AbstractBaseBundle;
 use Base\Traits\SingletonTrait;
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 class AdminBundle extends AbstractBaseBundle
@@ -54,6 +56,15 @@ class AdminBundle extends AbstractBaseBundle
         $container->registerForAutoconfiguration(CrudControllerInterface::class)
             ->addTag('base.admin.crud_controller')
             ->addTag('controller.service_arguments');
+
+        // A CRUD's action written as a class of its own (#[CrudAction(crud: ...)]
+        // on the class): AdminRoutePass hands it to the registry, which the
+        // routes and the gate read. Class attributes only - a method's is
+        // read by AdminRouteLoader on its CRUD.
+        $container->registerAttributeForAutoconfiguration(CrudAction::class, static function (ChildDefinition $definition, CrudAction $attribute, \ReflectionClass $reflector): void {
+            $definition->addTag('base.admin.crud_action', array_filter(['crud' => $attribute->crud, 'name' => $attribute->nameFor($reflector->getName())]));
+            $definition->addTag('controller.service_arguments');
+        });
 
         $container->registerForAutoconfiguration(\Base\Admin\Controller\AbstractDashboardController::class)
             ->addTag('base.admin.dashboard_controller');

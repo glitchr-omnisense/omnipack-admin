@@ -147,7 +147,9 @@ class AdminTwigExtension extends AbstractExtension
             new TwigFunction('admin_entity_crud', $this->adminEntityCrud(...)),
             new TwigFunction('admin_crud_granted', $this->adminCrudGranted(...)),
             new TwigFunction('admin_action_post', $this->adminActionPost(...)),
-            new TwigFunction('admin_action_token_id', \Base\Admin\Attribute\AdminAction::tokenId(...)),
+            // The CSRF token id an action's form posts ("admin-action-<name>"); admin_action_token_id() is its 2.2 name.
+            new TwigFunction('crud_action_token_id', \Base\Admin\Attribute\CrudAction::tokenId(...)),
+            new TwigFunction('admin_action_token_id', \Base\Admin\Attribute\CrudAction::tokenId(...)),
             new TwigFunction('admin_entity_id', $this->fieldValueResolver->entityIdentifier(...)),
             new TwigFunction('admin_menu_current', $this->adminMenuCurrent(...)),
             new TwigFunction('admin_context', $this->adminContext(...)),
@@ -307,7 +309,7 @@ class AdminTwigExtension extends AbstractExtension
     }
 
     /**
-     * Whether the action runs an #[AdminAction] route that takes no GET: the
+     * Whether the action runs a #[CrudAction] route that takes no GET: the
      * templates render it as a form posting its CSRF token
      * (@Admin/crud/_action_form.html.twig) rather than as a link the route
      * would refuse. False for every built-in action and for any action
@@ -320,9 +322,12 @@ class AdminTwigExtension extends AbstractExtension
             return false;
         }
 
-        $adminAction = \Base\Admin\Attribute\AdminAction::of($controllerFqcn, $crudAction);
+        // a method of the CRUD or a class of its own (#[CrudAction(crud: ...)]), which the registry knows
+        $attribute = null !== $this->routeRegistry
+            ? $this->routeRegistry->getCrudAction($controllerFqcn, $crudAction)
+            : \Base\Admin\Attribute\CrudAction::of($controllerFqcn, $crudAction);
 
-        return null !== $adminAction && !$adminAction->acceptsGet();
+        return null !== $attribute && !$attribute->acceptsGet();
     }
 
     /**

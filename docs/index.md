@@ -29,7 +29,7 @@ sidebar ([System pages](system-pages.md)).
 - [Installation](installation.md): requirements, the bundle, the routes, the
   dashboard controller.
 - [Writing a CRUD](crud-controllers.md): the controller, its configuration
-  (`Crud`, `Actions`, `Action`, `Filters`), its hooks, `#[AdminAction]`, its
+  (`Crud`, `Actions`, `Action`, `Filters`), its hooks, its own actions (`#[CrudAction]`), its
   routes and addresses, the CRUDs the bundle ships.
 - [The dashboard and the menu](dashboard.md): the dashboard's hooks, `MenuItem`,
   the widget types, writing a widget type.

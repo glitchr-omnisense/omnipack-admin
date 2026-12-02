@@ -2,7 +2,7 @@
 
 namespace Base\Admin\Controller;
 
-use Base\Admin\Attribute\AdminAction;
+use Base\Admin\Attribute\CrudAction;
 use Base\Admin\Attribute\OpenToAdmins;
 use Base\Admin\Config\Action;
 use Base\Database\Attribute\Alias;
@@ -1158,7 +1158,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
                 $permission = $actions->getEffectivePermission($actionName, $action);
 
                 // kept before an ungranted action is dropped below: the
-                // gate of an #[AdminAction] reads it (see guardAdminAction())
+                // gate of a #[CrudAction] reads it (see guardAdminAction())
                 // and the action it guards may be one this user never sees
                 $this->actionPermissions[$actionName] ??= $permission;
                 if (null !== ($crudActionName = $action->getCrudActionName())) {
@@ -1351,50 +1351,108 @@ abstract class AbstractCrudController extends AbstractController implements Crud
     }
 
     /**
-     * The gate of an #[AdminAction] method, run by AdminActionSubscriber
-     * before the method itself: the same entity permission and action
+     * The gate of an action of this CRUD's own (#[CrudAction]: a class of its
+     * own, or one of this CRUD's methods), run by AdminActionSubscriber
+     * before the action itself: the same entity permission and action
      * permission as every built-in action (denyAccessUnlessGrantedToRun()),
      * plus the permission its Action declares in configureActions() -
-     * Action::setPermission() or Actions::setPermission($method, ...) - a
+     * Action::setPermission() or Actions::setPermission($name, ...) - a
      * 404 when Actions::disable() closed it, and the CSRF token of a
      * writing request (isAdminActionTokenValid()) unless the attribute
      * says csrf: false.
      *
      * @internal public for AdminActionSubscriber only
      */
-    public function guardAdminAction(string $methodName, AdminAction $adminAction, Request $request): void
+    public function guardAdminAction(string $name, CrudAction $crudAction, Request $request): void
     {
-        $crud = $this->getCrudConfig($adminAction->isEntityAction() ? Crud::PAGE_DETAIL : Crud::PAGE_INDEX, $methodName);
+        $crud = $this->getCrudConfig($crudAction->isEntityAction() ? Crud::PAGE_DETAIL : Crud::PAGE_INDEX, $name);
         $this->denyAccessUnlessGrantedToRun($crud);
-        $this->denyUnlessEnabled($methodName);
+        $this->denyUnlessEnabled($name);
 
-        $permission = $this->actionPermissions[$methodName] ?? null;
+        $permission = $this->actionPermissions[$name] ?? null;
         if (null !== $permission && !$this->isGranted($permission)) {
-            throw $this->createAccessDeniedException(sprintf('"%s" requires "%s".', $methodName, $permission));
+            throw $this->createAccessDeniedException(sprintf('"%s" requires "%s".', $name, $permission));
         }
 
-        if ($adminAction->csrf && !$request->isMethodSafe() && !$this->isAdminActionTokenValid($request, $methodName)) {
+        if ($crudAction->csrf && !$request->isMethodSafe() && !$this->isAdminActionTokenValid($request, $name)) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
     }
 
     /**
-     * The token an #[AdminAction] form posts (AdminAction::tokenId(), as
-     * `_token`, or an X-CSRF-Token header for a script) - already checked
-     * before the method runs, unless the attribute says csrf: false and
-     * leaves it to the method:
+     * The token an action's form posts (CrudAction::tokenId(), as `_token`,
+     * or an X-CSRF-Token header for a script) - already checked before the
+     * action runs, unless the attribute says csrf: false and leaves it to
+     * the action:
      *
      *     if (!$this->isAdminActionTokenValid($request, __FUNCTION__)) { throw $this->createAccessDeniedException(); }
      */
-    protected function isAdminActionTokenValid(Request $request, string $methodName): bool
+    protected function isAdminActionTokenValid(Request $request, string $name): bool
     {
         $token = $request->request->getString('_token') ?: (string) $request->headers->get('X-CSRF-Token', '');
 
-        return $this->isCsrfTokenValid(AdminAction::tokenId($methodName), $token);
+        return $this->isCsrfTokenValid(CrudAction::tokenId($name), $token);
+    }
+
+    // -----------------------------------------------------------------
+    // what a class action (AbstractCrudAction) asks of its CRUD
+    // -----------------------------------------------------------------
+
+    /** @internal for AbstractCrudAction: this CRUD's findEntity() */
+    public function crudActionFindEntity(string $entityId): object
+    {
+        return $this->findEntity($entityId);
     }
 
     /**
-     * Back to this CRUD's list - the usual end of an #[AdminAction], after
+     * @internal for AbstractCrudAction: this CRUD's renderCrud()
+     *
+     * @param array<string, mixed> $parameters
+     */
+    public function crudActionRender(string $template, array $parameters): Response
+    {
+        return $this->renderCrud($template, $parameters);
+    }
+
+    /**
+     * @internal for AbstractCrudAction: the URL of one of this CRUD's actions, on a record
+     *           (its id or the record itself, linked by its readable identifier) or not
+     *
+     * @param array<string, mixed> $parameters
+     */
+    public function crudActionUrl(string $action = Action::INDEX, string|int|object|null $entity = null, array $parameters = []): string
+    {
+        $url = $this->adminUrlGenerator->setController(static::class)->setAction($action);
+        if (null !== $entity) {
+            $url = $url->setEntityId(\is_object($entity) ? $this->fieldValueResolver->entityIdentifier($entity) : $entity);
+        }
+        foreach ($parameters as $name => $value) {
+            $url = $url->set($name, $value);
+        }
+
+        return $url->generateUrl();
+    }
+
+    /** @internal for AbstractCrudAction */
+    public function crudActionUnitOfWork(): UnitOfWork
+    {
+        return $this->unitOfWork;
+    }
+
+    /** @internal for AbstractCrudAction */
+    public function crudActionRepositories(): Repositories
+    {
+        return $this->repositories;
+    }
+
+    /** @internal for AbstractCrudAction */
+    public function crudActionContext(): AdminContext
+    {
+        return $this->adminContext;
+    }
+
+    /**
+     * Back to this CRUD's list - the usual end of a #[CrudAction], after
      * its flash:
      *
      *     $this->addFlash('success', new TranslatableMessage('flash.rates_refreshed', [], 'admin'));

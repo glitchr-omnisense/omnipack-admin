@@ -385,7 +385,7 @@
        one per action, carrying its token; each button brings its own URL #}
     {% for action in actions.entityActions('index')|filter(a => admin_action_post(a, controller_fqcn)) %}
         <form id="admin-action-form-{{ action.name }}" method="post" hidden>
-            <input type="hidden" name="_token" value="{{ csrf_token(admin_action_token_id(action.crudActionName)) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(crud_action_token_id(action.crudActionName)) }}">
         </form>
     {% endfor %}
     <div class="paginator">

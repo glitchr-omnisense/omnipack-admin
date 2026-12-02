@@ -2,7 +2,7 @@
 
 namespace Base\Admin\Router;
 
-use Base\Admin\Attribute\AdminAction;
+use Base\Admin\Attribute\CrudAction;
 use Symfony\Component\Config\Loader\Loader;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\Routing\Attribute\Route as RouteAttribute;
@@ -21,9 +21,10 @@ use Symfony\Component\Routing\RouteCollection;
  *   {prefix}/{slug}/{entityId}/toggle  admin_crud_{slug}_toggle            PATCH
  *   {prefix}/{slug}/{entityId}/collection/{field}  admin_crud_{slug}_collectionEntries  GET
  *
- * plus one route per #[AdminAction] method a controller declares, named
- * the same way (admin_crud_{slug}_{method}) and added before the {entityId}
- * routes - see Base\Admin\Attribute\AdminAction.
+ * plus one route per action of its own a controller has - a class with
+ * #[CrudAction(crud: ...)] or a method with #[CrudAction] (#[AdminAction]) -
+ * named the same way (admin_crud_{slug}_{name}) and added before the
+ * {entityId} routes - see Base\Admin\Attribute\CrudAction.
  *
  * Loaded with: $routes->import('.', 'base_admin') in the app's routing config.
  */
@@ -63,12 +64,12 @@ class AdminRouteLoader extends Loader
         uasort($controllers, static fn (string $a, string $b) => substr_count($b, '/') <=> substr_count($a, '/'));
 
         foreach ($controllers as $fqcn => $slug) {
-            $add = function (string $action, string $path, array $methods, array $requirements = []) use ($routes, $prefix, $slug, $fqcn) {
+            $add = function (string $action, string $path, array $methods, array $requirements = [], ?array $defaults = null) use ($routes, $prefix, $slug, $fqcn) {
                 $routes->add(
                     $this->registry->getRouteName($fqcn, $action),
                     new Route(
                         $prefix . '/' . $slug . $path,
-                        ['_controller' => $fqcn . '::' . $action],
+                        $defaults ?? ['_controller' => $fqcn . '::' . $action],
                         $requirements + ['entityId' => '[^/]+', 'field' => '[A-Za-z0-9_]+'],
                         [],
                         '',
@@ -85,10 +86,24 @@ class AdminRouteLoader extends Loader
             // The controller's own actions, before the {entityId} catch-all
             // below: a "/refresh" is a path of its own, not a record
             // called "refresh".
-            foreach ($this->adminActions($fqcn) as $method => $adminAction) {
+            $methodActions = $this->adminActions($fqcn);
+            foreach ($methodActions as $method => $adminAction) {
                 $add($method, $adminAction->getPath($method), $adminAction->methods, $adminAction->requirements);
             }
             $routes->addResource(new FileResource((new \ReflectionClass($fqcn))->getFileName()));
+
+            // The actions written as classes of their own: the class is the
+            // controller; _crud and _crud_action tell the gate whose and which.
+            foreach ($this->registry->getCrudActions($fqcn) as $name => ['class' => $class, 'attribute' => $crudAction]) {
+                if (\in_array($name, self::BUILT_IN_ACTIONS, true)) {
+                    throw new \LogicException(sprintf('"%s" is named after the built-in CRUD action "%s": #[CrudAction] only declares new ones.', $class, $name));
+                }
+                if (isset($methodActions[$name])) {
+                    throw new \LogicException(sprintf('"%s" and "%s::%s()" both declare the action "%s".', $class, $fqcn, $name, $name));
+                }
+                $add($name, $crudAction->getPath($name), $crudAction->methods, $crudAction->requirements, ['_controller' => $class, '_crud' => $fqcn, '_crud_action' => $name]);
+                $routes->addResource(new FileResource((string) (new \ReflectionClass($class))->getFileName()));
+            }
 
             $add('detail', '/{entityId}', ['GET']);
             $add('edit', '/{entityId}/edit', ['GET', 'POST']);
@@ -111,28 +126,28 @@ class AdminRouteLoader extends Loader
         return $routes;
     }
 
-    /** The routes load() declares itself - an #[AdminAction] cannot replace one. */
+    /** The routes load() declares itself - a #[CrudAction] cannot replace one. */
     public const BUILT_IN_ACTIONS = ['index', 'new', 'batchDelete', 'detail', 'edit', 'delete', 'toggle', 'collectionEntries'];
 
     /**
-     * The public methods of $fqcn carrying #[AdminAction], inherited ones
-     * included (a base CRUD class or a trait can bring them).
+     * The public methods of $fqcn carrying #[CrudAction] (or #[AdminAction]),
+     * inherited ones included (a base CRUD class or a trait can bring them).
      *
-     * @return array<string, AdminAction> method name => attribute
+     * @return array<string, CrudAction> method name => attribute
      */
     private function adminActions(string $fqcn): array
     {
         $actions = [];
         foreach ((new \ReflectionClass($fqcn))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
-            if ($method->isStatic() || [] === $method->getAttributes(AdminAction::class)) {
+            if ($method->isStatic() || [] === $method->getAttributes(CrudAction::class, \ReflectionAttribute::IS_INSTANCEOF)) {
                 continue;
             }
 
             if (\in_array($method->getName(), self::BUILT_IN_ACTIONS, true)) {
-                throw new \LogicException(sprintf('"%s::%s()" is a built-in CRUD action: #[AdminAction] only declares new ones.', $fqcn, $method->getName()));
+                throw new \LogicException(sprintf('"%s::%s()" is a built-in CRUD action: #[CrudAction] only declares new ones.', $fqcn, $method->getName()));
             }
 
-            $actions[$method->getName()] = AdminAction::of($fqcn, $method->getName());
+            $actions[$method->getName()] = CrudAction::of($fqcn, $method->getName());
         }
 
         return $actions;
