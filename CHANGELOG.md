@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.2
+
+- Menu: a section's guide line runs under the middle of its icon (it sat to its right); the items keep their place.
+
 ## 2.2.1
 
 - The release of 2.2.0: its CI stopped at PHPStan, the « Démonstration » screen naming omnibridge/demo's classes,
