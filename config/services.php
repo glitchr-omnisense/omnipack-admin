@@ -186,6 +186,7 @@ return function (ContainerConfigurator $configurator) {
         ->public(true)
         ->tag('controller.service_arguments');
 
+    // « Démonstration »: omnibridge/demo's switches, where it is installed (omnibase 8.0).
     if (class_exists(\Base\Demo\DemoSwitches::class)) {
         $services->set(\Base\Admin\Controller\DemoController::class)
             ->args([service(\Base\Demo\DemoSwitches::class), service(\Base\Demo\DemoAccountRegistry::class), service('translator'), service(\Base\Admin\Context\AdminContext::class), service(\Base\Admin\Menu\MenuBuilder::class)])

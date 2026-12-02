@@ -397,7 +397,8 @@ class AdminRouteLoader extends Loader
     }
 
     /**
-     * « Démonstration » (DemoController): in the `demo` environment alone, with omnisense/omnibase 7.3's switches.
+     * « Démonstration » (DemoController): in the `demo` environment alone, with omnibridge/demo's switches (omnisense/omnibase
+     * 7.3's before 8.0 moved the demonstration out of the core).
      */
     private function addDemoRoutes(RouteCollection $routes, string $prefix): void
     {

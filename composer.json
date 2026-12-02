@@ -35,11 +35,12 @@
         "symfony/http-kernel": "^6.0|^7.0|^8.0",
         "symfony/form": "^6.0|^7.0|^8.0",
         "omnibridge/symfony": "^3.0",
-        "omnisense/omnibase": "^7.0"
+        "omnisense/omnibase": "^7.0|^8.0"
     },
     "suggest": {
         "omnibridge/doctrine": "The persistence on Doctrine's ORM (base.persistence: doctrine): the back office reads and writes through it",
-        "omnibridge/eloquent": "The persistence on Illuminate's database (base.persistence: eloquent): the back office reads and writes through it"
+        "omnibridge/eloquent": "The persistence on Illuminate's database (base.persistence: eloquent): the back office reads and writes through it",
+        "omnibridge/demo": "The demonstration (omnibase 8.0 moved it out of the core): the « Démonstration » screen, its banner and the sign-in note of the `demo` environment"
     },
     "require-dev": {
         "doctrine/orm": "^2.15|^3.0",
