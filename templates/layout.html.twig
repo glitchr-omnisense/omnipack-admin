@@ -539,7 +539,9 @@
         .admin-menu .section-group > ul { list-style: none; margin: 0; padding: 0 0 var(--admin-space-1); }
         /* A section's items shifted under it, along a thin guide line: the hierarchy at a glance (the collapsed
            sidebar's flyout keeps its own layout). */
-        html:not(.is-sidebar-collapsed) .admin-menu .section-group > ul { margin-left: 1.35rem; padding-left: .45rem; border-left: 1px solid var(--admin-border); }
+        {# The line runs under the middle of the section's icon (the section's own left padding + half the icon's
+           1.25rem box, less half the line); the items keep their place. #}
+        html:not(.is-sidebar-collapsed) .admin-menu .section-group > ul { margin-left: calc(var(--admin-space-2) + .625rem - .5px); padding-left: calc(.675rem + .5px); border-left: 1px solid var(--admin-border); }
         {# A section folds to its heading (click it, or Enter/Space on it): the menu stays short, the section of the
            page open, the others as left (localStorage). Not in the collapsed rail, whose sections are flyouts,
            nor while customizing, where every member must be reachable. #}
