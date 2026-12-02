@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.1
+
+- The release of 2.2.0: its CI stopped at PHPStan, the « Démonstration » screen naming omnibridge/demo's classes,
+  which the job does not install.
+
 ## 2.2.0
 
 - For omnisense/omnibase 7.4, which moved the demonstration into **omnibridge/demo** (suggested):

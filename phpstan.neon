@@ -10,3 +10,9 @@ parameters:
         - src
     # The CI's PHPStan may be a newer one than the baseline's: an entry it no longer reports is not an error.
     reportUnmatchedIgnoredErrors: false
+    # omnibridge/demo is a site's to install (omnisense/omnibase 7.4 moved the demonstration there): the « Démonstration »
+    # screen names its classes and is routed only where it is installed; the job installs the bundle without it.
+    ignoreErrors:
+        -
+            message: '#Base\\Demo\\#'
+            path: src/Controller/DemoController.php
