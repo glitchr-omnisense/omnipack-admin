@@ -2,7 +2,7 @@
 
 ## 2.2.0
 
-- For omnisense/omnibase 8.0 too (`^7.0|^8.0`), which moved the demonstration into **omnibridge/demo** (suggested):
+- For omnisense/omnibase 7.4, which moved the demonstration into **omnibridge/demo** (suggested):
   the « Démonstration » screen, its menu entry, the banner and the sign-in note are there where the package is
   installed, as with 7.3's core (`class_exists`, `ignore_missing`); nothing else changes.
 - A CRUD's own actions as pages of their own: `#[CrudAction(path, crud: XCrudController::class)]` on a class with
