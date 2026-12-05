@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.3
 
 - **Fixed:** DoctrineBundle's auto_mapping no longer probes the bundle for mapping files (it maps no entity:
   `mapping: false` prepended, on every entity manager named). Finding none under the package root, it looked under the
