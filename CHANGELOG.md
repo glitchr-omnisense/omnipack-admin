@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed:** DoctrineBundle's auto_mapping no longer probes the bundle for mapping files (it maps no entity:
+  `mapping: false` prepended, on every entity manager named). Finding none under the package root, it looked under the
+  class's folder, `src/config/doctrine`: on macOS volumes shared into Docker Desktop, that lowercase lookup left
+  `src/Config` (`Base\Admin\Config`) unopenable, and every container compile failed in the class discovery
+  (`RecursiveDirectoryIterator::__construct(.../src/Config): Failed to open directory`).
+
 ## 2.2.2
 
 - Menu: a section's guide line runs under the middle of its icon (it sat to its right); the items keep their place.

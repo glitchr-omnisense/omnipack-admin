@@ -7,11 +7,41 @@ use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Component\Config\Definition\Processor;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 
 use Base\Bundle\AbstractBaseExtension;
 
-class AdminExtension extends AbstractBaseExtension
+class AdminExtension extends AbstractBaseExtension implements PrependExtensionInterface
 {
+    /**
+     * The back office maps no entity: DoctrineBundle's auto_mapping is told so
+     * (`mapping: false`), on every entity manager a configuration names.
+     *
+     * Auto-mapped, the bundle is probed for mapping files: under its root
+     * (getPath()), then, finding none there, under its class's own folder -
+     * `src/config/doctrine`. This package has a `src/Config` folder (the
+     * Base\Admin\Config classes): on a case-insensitive file system shared
+     * into a Linux VM (macOS volumes in Docker Desktop), a lookup under the
+     * lowercase spelling leaves `src/Config` unopenable for the rest of the
+     * process, and the container's class discovery failed on it.
+     */
+    public function prepend(ContainerBuilder $container): void
+    {
+        if (!$container->hasExtension('doctrine')) {
+            return;
+        }
+
+        $mappings = ['mappings' => ['AdminBundle' => ['mapping' => false]]];
+        $managers = [];
+        foreach ($container->getExtensionConfig('doctrine') as $config) {
+            foreach (\is_array($config['orm']['entity_managers'] ?? null) ? $config['orm']['entity_managers'] : [] as $name => $_) {
+                $managers[$name] = $mappings;
+            }
+        }
+
+        $container->prependExtensionConfig('doctrine', ['orm' => [] === $managers ? $mappings : ['entity_managers' => $managers]]);
+    }
+
     public function getConfiguration(array $config, ContainerBuilder $container): AdminConfiguration
     {
         return new AdminConfiguration();
