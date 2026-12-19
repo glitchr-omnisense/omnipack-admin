@@ -262,6 +262,7 @@
         .topbar-search:hover { border-color: var(--admin-border-strong); }
         .topbar-search:focus-within { background: var(--admin-surface); border-color: var(--admin-focus); box-shadow: 0 0 0 3px var(--admin-ring); }
         .topbar-search > i { flex: 0 0 auto; font-size: .8125rem; }
+        .topbar-search-combo { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; }
         .topbar-search input { flex: 1; height: 100%; border: 0; background: none; font: inherit; font-size: var(--admin-fs-sm); color: var(--admin-text); min-width: 0; padding: 0; }
         .topbar-search input::placeholder { color: var(--admin-muted); opacity: 1; }
         .topbar-search input:focus, .topbar-search input:focus-visible { outline: none; }
@@ -272,7 +273,6 @@
         .topbar-search-results { position: absolute; top: calc(100% + var(--admin-space-1)); left: 0; right: 0; z-index: 25; min-width: 18rem;
                                  max-height: min(24rem, 70vh); overflow-y: auto; margin: 0; padding: var(--admin-space-1); list-style: none;
                                  background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: var(--admin-radius-lg); box-shadow: var(--admin-shadow-md); }
-        .topbar-search-results[hidden] { display: none; }
         .topbar-search-results [role=option] { display: flex; align-items: center; gap: var(--admin-space-2); padding: var(--admin-space-2) var(--admin-space-2);
                                                border-radius: var(--admin-radius); color: var(--admin-text); font-size: var(--admin-fs-sm); cursor: pointer; }
         .topbar-search-results [role=option] > i { width: 1.25rem; text-align: center; color: var(--admin-muted); flex: 0 0 auto; }
@@ -280,7 +280,7 @@
         .topbar-search-results [role=option] .topbar-search-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .topbar-search-results [role=option][aria-selected=true] { background: var(--admin-accent-soft); color: var(--admin-accent); }
         .topbar-search-results [role=option][aria-selected=true] > i { color: var(--admin-accent); }
-        .topbar-search-results .topbar-search-empty { padding: var(--admin-space-3); color: var(--admin-muted); font-size: var(--admin-fs-sm); }
+        .topbar-search-results .topbar-search-empty { padding: var(--admin-space-3); color: var(--admin-muted); font-size: var(--admin-fs-sm); cursor: default; }
         .admin-topbar-icons { margin-left: auto; display: flex; align-items: center; gap: var(--admin-space-1); }
         .admin-icon-dropdown { position: relative; }
         {# text-decoration:none because this class is used on BOTH <button>
@@ -4234,12 +4234,21 @@
                        action that actually has a $query to pass in - reading
                        the live request keeps an active search term visible
                        regardless of which page rendered the topbar. #}
-                    <input type="search" name="query" value="{{ _crudSearch ? app.request.query.get('query') }}" autocomplete="off" spellcheck="false"
-                           placeholder="{{ (_crudSearch ? 'datagrid.search_placeholder' : 'topbar.search.placeholder')|trans({}, 'admin') }}"
-                           aria-label="{{ 'topbar.search.label'|trans({}, 'admin') }}" aria-keyshortcuts="/ Control+K Meta+K"
-                           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="admin-search-results">
+                    {# The combobox holds the field and, while it answers, the list
+                       (ARIA 1.1's pattern): Safari's accessibility audit looks
+                       for a textbox or a listbox among the combobox's own
+                       elements, so an <input role="combobox"> (ARIA 1.2) always
+                       fails it, and it fails a listbox with no option - the
+                       script puts the list in the combobox when there are
+                       answers and takes it out when they go. The field says it
+                       is a textbox: a search field would not count. #}
+                    <div class="topbar-search-combo" role="combobox" aria-haspopup="listbox" aria-expanded="false">
+                        <input type="search" name="query" value="{{ _crudSearch ? app.request.query.get('query') }}" autocomplete="off" spellcheck="false"
+                               placeholder="{{ (_crudSearch ? 'datagrid.search_placeholder' : 'topbar.search.placeholder')|trans({}, 'admin') }}"
+                               aria-label="{{ 'topbar.search.label'|trans({}, 'admin') }}" aria-keyshortcuts="/ Control+K Meta+K"
+                               role="textbox" aria-autocomplete="list">
+                    </div>
                     <kbd class="topbar-search-key" title="{{ 'topbar.search.shortcut'|trans({}, 'admin') }}" aria-hidden="true">/</kbd>
-                    <ul class="topbar-search-results" id="admin-search-results" role="listbox" aria-label="{{ 'topbar.search.label'|trans({}, 'admin') }}" hidden></ul>
                 </form>
                 {# Dashboard-only customize controls (widget palette, column
                    count) - empty on every other admin page, since only
@@ -4623,10 +4632,28 @@
             window.__adminSearchBound = true;
 
             var active = -1, matches = [];
+            // "No match" is an option that cannot be picked: a listbox holds options only.
+            var PICKABLE = '[role=option]:not([aria-disabled=true])';
             function fold(text) { return (text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+            // The list of answers: made once per form, in the combobox only while it shows something.
             function parts() {
                 var form = document.querySelector('[data-admin-search]');
-                return form ? { form: form, input: form.querySelector('input[type=search]'), list: form.querySelector('[role=listbox]') } : null;
+                if (!form) return null;
+                var input = form.querySelector('input[type=search]');
+                if (!form.__adminSearchList) {
+                    var list = document.createElement('ul');
+                    list.className = 'topbar-search-results'; list.id = 'admin-search-results';
+                    list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', input.getAttribute('aria-label') || '');
+                    form.__adminSearchList = list;
+                }
+                return { form: form, combo: form.querySelector('[role=combobox]'), input: input, list: form.__adminSearchList };
+            }
+            function isOpen(p) { return p.list.isConnected; }
+            function show(p, shown) {
+                if (shown && !p.list.isConnected) p.combo.appendChild(p.list);
+                if (!shown) p.list.remove();
+                p.combo.setAttribute('aria-expanded', shown ? 'true' : 'false');
+                if (shown) p.input.setAttribute('aria-controls', p.list.id); else p.input.removeAttribute('aria-controls');
             }
             function entries() {
                 var list = [], seen = {};
@@ -4661,11 +4688,11 @@
             }
             function close(p) {
                 p = p || parts(); if (!p) return;
-                p.list.hidden = true; p.list.innerHTML = ''; matches = []; active = -1;
-                p.input.setAttribute('aria-expanded', 'false'); p.input.removeAttribute('aria-activedescendant');
+                show(p, false); p.list.innerHTML = ''; matches = []; active = -1;
+                p.input.removeAttribute('aria-activedescendant');
             }
             function select(p, index) {
-                var options = p.list.querySelectorAll('[role=option]');
+                var options = p.list.querySelectorAll(PICKABLE);
                 if (!options.length) { active = -1; return; }
                 active = (index + options.length) % options.length;
                 options.forEach(function (o, i) { o.setAttribute('aria-selected', i === active ? 'true' : 'false'); });
@@ -4692,11 +4719,11 @@
                     p.list.appendChild(li);
                 });
                 if (!options.length) {
-                    var none = document.createElement('li'); none.className = 'topbar-search-empty'; none.setAttribute('role', 'presentation');
+                    var none = document.createElement('li'); none.className = 'topbar-search-empty'; none.setAttribute('role', 'option'); none.setAttribute('aria-disabled', 'true');
                     none.textContent = p.form.getAttribute('data-label-none'); p.list.appendChild(none);
                 }
-                p.list.hidden = false; p.input.setAttribute('aria-expanded', 'true');
-                select(p, crud && matches.length ? 0 : 0);
+                show(p, true);
+                select(p, 0);
             }
             function choose(p, option) {
                 var o = option && option.__adminSearch;
@@ -4723,12 +4750,12 @@
                     }
                     return;
                 }
-                var open = !p.list.hidden;
+                var open = isOpen(p);
                 if ('ArrowDown' === e.key || 'ArrowUp' === e.key) {
                     if (!open) render(p);
-                    if (!p.list.hidden) { e.preventDefault(); select(p, active + ('ArrowDown' === e.key ? 1 : -1)); }
+                    if (isOpen(p)) { e.preventDefault(); select(p, active + ('ArrowDown' === e.key ? 1 : -1)); }
                 } else if ('Enter' === e.key) {
-                    if (open && active >= 0 && choose(p, p.list.querySelectorAll('[role=option]')[active])) e.preventDefault();
+                    if (open && active >= 0 && choose(p, p.list.querySelectorAll(PICKABLE)[active])) e.preventDefault();
                     else if ('1' !== p.form.getAttribute('data-admin-search-crud')) e.preventDefault();
                 } else if ('Escape' === e.key) {
                     // Handled here, so a nest overlay's own Escape leaves the page alone (defaultPrevented).

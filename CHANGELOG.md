@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.4
+
+- **Fixed:** Safari's accessibility audit passes the top bar's search. The combobox is now an element holding the
+  field (a textbox) and, while it answers, the list of answers (ARIA 1.1's pattern): Safari looks for a textbox or a
+  listbox among a combobox's own elements, so the `<input role="combobox">` failed, and so did the empty hidden
+  listbox kept in the page. The list is in the page only while it shows something; "no match" is an option that
+  cannot be picked. Same look, same keys ("/", Ctrl/Cmd+K, Up/Down, Enter, Escape).
+
 ## 2.2.3
 
 - **Fixed:** DoctrineBundle's auto_mapping no longer probes the bundle for mapping files (it maps no entity:
