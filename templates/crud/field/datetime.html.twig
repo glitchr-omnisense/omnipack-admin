@@ -2,5 +2,7 @@
 {%- if raw is null -%}
     <span class="badge-muted">—</span>
 {%- else -%}
-    <span class="field-mono">{{ raw|date('d/m/Y') }} <span class="badge-muted">{{ raw|date('H:i') }}</span></span>
+    {#- The zone the page gives a moment (AbstractCrudController::resolveFields()); PHP's own for the others. -#}
+    {%- set zone = field.customOption('timezone') -%}
+    <span class="field-mono">{{ raw|date('d/m/Y', zone) }} <span class="badge-muted">{{ raw|date('H:i', zone) }}</span></span>
 {%- endif -%}

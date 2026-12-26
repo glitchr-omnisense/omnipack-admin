@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Fixed:** a moment is shown and typed in one time zone in the lists, the records, the forms, the date filters and
+  the trash: the visitor's, or the application's (`date.timezone`) when the visitor's is not known. The lists showed
+  UTC to everybody; the forms, the pickers' cells and the trash showed UTC to a visitor whose zone is not known (that
+  cookie refused, or not there yet), and what was typed was read as UTC.
+  - Moments are the columns written in UTC (`datetime`, `datetimetz`, `utc_datetime`, `utc_datetime_immutable`). What
+    is stored does not move, and a record saved untouched keeps its date to the minute.
+  - Unchanged: `datetime_immutable` (a wall clock), the dates without a time (a `DateField`, a picker that picks a
+    day), a field with its own `formatValue()`, a form field with its own `view_timezone` or `model_timezone`.
+  - `DateTimePickerField::setTimezone()` is now followed, by the cell and by the form.
+
 - **Fixed:** on a phone, the save button of a form comes first in its bar. The bar's row is wider than the screen there
   and scrolls sideways: the button, last in the row, was off the screen on every edit form and on the settings page.
   From 721 px wide nothing changes.

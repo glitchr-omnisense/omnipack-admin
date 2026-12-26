@@ -3,6 +3,7 @@
 namespace Base\Admin\Controller;
 
 use Base\Admin\Context\AdminContext;
+use Base\Admin\Context\MomentZone;
 use Base\Admin\Menu\MenuBuilder;
 use Base\Entity\Extension\TrashBall;
 use Base\Enum\UserRole;
@@ -84,6 +85,7 @@ class TrashController extends AbstractController
             'page' => 'trash',
             'rows' => $rows,
             'total' => $total,
+            'timezone' => MomentZone::current(),
             'currentPage' => $page,
             'pageCount' => max(1, (int) ceil($total / self::PER_PAGE)),
         ]);

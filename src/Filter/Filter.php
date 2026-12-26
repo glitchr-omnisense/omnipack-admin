@@ -33,6 +33,8 @@ class Filter
     protected array $choices = [];
     /** @var callable|null custom condition: fn(mixed $value): Criterion|Group|null */
     protected mixed $matchCallable = null;
+    /** the zone a date filter's days are read in: PHP's default when none is given */
+    private ?\DateTimeZone $dayZone = null;
 
     public static function new(string $property, TranslatableInterface|string|null $label = null): static
     {
@@ -78,6 +80,17 @@ class Filter
     public function asDate(): static
     {
         return $this->setType(self::TYPE_DATE);
+    }
+
+    /**
+     * Where a date filter's days begin and end, for a property that keeps a moment (the list tells it, MomentZone).
+     *
+     * @internal
+     */
+    public function setDayZone(?\DateTimeZone $dayZone): static
+    {
+        $this->dayZone = $dayZone;
+        return $this;
     }
 
     public function asNumeric(): static
@@ -188,8 +201,8 @@ class Filter
         $members = match ($this->type) {
             self::TYPE_BOOLEAN => [Criterion::of($property, '1' === $value || 'true' === $value || true === $value)],
             self::TYPE_DATE => array_values(array_filter([
-                \is_array($value) && ($value['from'] ?? null) ? Criterion::of($property, new \DateTimeImmutable($value['from'].' 00:00:00'), Parser::OPTION_GREATER_EQUAL) : null,
-                \is_array($value) && ($value['to'] ?? null) ? Criterion::of($property, new \DateTimeImmutable($value['to'].' 23:59:59'), Parser::OPTION_LOWER_EQUAL) : null,
+                \is_array($value) && ($value['from'] ?? null) ? Criterion::of($property, new \DateTimeImmutable($value['from'].' 00:00:00', $this->dayZone), Parser::OPTION_GREATER_EQUAL) : null,
+                \is_array($value) && ($value['to'] ?? null) ? Criterion::of($property, new \DateTimeImmutable($value['to'].' 23:59:59', $this->dayZone), Parser::OPTION_LOWER_EQUAL) : null,
             ])),
             self::TYPE_NUMERIC => [Criterion::of($property, $value, match ($comparison) {
                 self::COMPARISON_GT => Parser::OPTION_GREATER,

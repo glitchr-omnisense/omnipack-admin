@@ -68,11 +68,11 @@
                     <span class="badge" title="{{ row.class }}">{{ row.shortClass }}</span>
                 </td>
                 <td data-label="{{ 'page.trash.column.deleted_at'|trans({}, 'admin') }}">
-                    {{ row.deletedAt ? row.deletedAt|date('d/m/Y H:i') : '—' }}
+                    {{ row.deletedAt ? row.deletedAt|date('d/m/Y H:i', timezone) : '—' }}
                 </td>
                 <td data-label="{{ 'page.trash.column.permanent_after'|trans({}, 'admin') }}"
                     class="{{ row.expired ? 'text-danger' }}">
-                    {{ row.permanentAfter ? row.permanentAfter|date('d/m/Y H:i') : '—' }}
+                    {{ row.permanentAfter ? row.permanentAfter|date('d/m/Y H:i', timezone) : '—' }}
                     {%- if row.expired %} <i class="fa-solid fa-triangle-exclamation" title="{{ 'page.trash.expired'|trans({}, 'admin') }}"></i>{% endif -%}
                 </td>
                 {#- Each action is its own POST form (different target, own CSRF

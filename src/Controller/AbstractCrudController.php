@@ -10,6 +10,8 @@ use function Symfony\Component\Translation\t;
 use Base\Admin\Config\Actions;
 use Base\Admin\Config\Crud;
 use Base\Admin\Context\AdminContext;
+use Base\Admin\Context\MomentZone;
+use Base\Field\DateTimePickerField;
 use Base\Field\FieldDescriptor;
 use Base\Field\FieldInterface;
 use Base\Field\FieldValueResolver;
@@ -98,6 +100,38 @@ abstract class AbstractCrudController extends AbstractController implements Crud
     protected function shape(string $class): EntityShape
     {
         return UnitOfWorks::shapes($this->unitOfWork)->shape($class);
+    }
+
+    /**
+     * A record's fields as a page shows them, its moments in the back office's zone (MomentZone): the resolver
+     * formats a date as it comes, and a moment comes from its column in UTC.
+     *
+     * @param iterable<FieldInterface|FieldDescriptor> $fields
+     *
+     * @return FieldDescriptor[]
+     */
+    private function resolveFields(iterable $fields, object $entity, string $page): array
+    {
+        $shapes = UnitOfWorks::shapes($this->unitOfWork);
+        $shape = $shapes->has($entity) ? $shapes->shape($entity) : null;
+
+        $resolved = $this->fieldValueResolver->resolveAll($fields, $entity, $page);
+        foreach ($resolved as $field) {
+            $value = $field->getValue();
+            if (!$value instanceof \DateTimeInterface || !MomentZone::shows($field, $shape)) {
+                continue;
+            }
+
+            $zone = $field->getCustomOption(DateTimePickerField::OPTION_TIMEZONE);
+            $zone = \is_string($zone) ? new \DateTimeZone($zone) : MomentZone::current();
+            // read by crud/field/datetime.html.twig, which writes the raw value itself
+            $field->setCustomOption(DateTimePickerField::OPTION_TIMEZONE, $zone->getName());
+            if (null === $field->getFormatValueCallable()) {
+                $field->setFormattedValue($this->fieldValueResolver->formatValue(\DateTimeImmutable::createFromInterface($value)->setTimezone($zone)));
+            }
+        }
+
+        return $resolved;
     }
 
     protected PaginatorInterface $paginator;
@@ -354,7 +388,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         foreach ($paginator as $entity) {
             $rows[] = [
                 'entity' => $entity,
-                'fields' => $this->fieldValueResolver->resolveAll($fields, $entity, FieldDescriptor::PAGE_INDEX),
+                'fields' => $this->resolveFields($fields, $entity, FieldDescriptor::PAGE_INDEX),
             ];
         }
 
@@ -438,7 +472,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             'entity' => $entity,
             'record_note' => $this->configureRecordNote($entity),
             'entityId' => $entityId,
-            'fields' => $this->fieldValueResolver->resolveAll($this->getFields(Crud::PAGE_DETAIL), $entity, FieldDescriptor::PAGE_DETAIL),
+            'fields' => $this->resolveFields($this->getFields(Crud::PAGE_DETAIL), $entity, FieldDescriptor::PAGE_DETAIL),
             'actions' => $this->getActionsConfig(),
         ]);
     }
@@ -1018,10 +1052,13 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         // guess widget types from the entity's shape (its fields' column types) for plain add('property')
         $shape = $this->shape(static::getEntityFqcn());
         foreach ($filters->getAll() as $property => $filter) {
-            if (\Base\Admin\Filter\Filter::TYPE_TEXT !== $filter->getType() || !$shape->hasField($property)) {
-                continue;
+            if (\Base\Admin\Filter\Filter::TYPE_TEXT === $filter->getType() && $shape->hasField($property)) {
+                static::guessFilterType($filter, (string) $shape->fieldType($property));
             }
-            static::guessFilterType($filter, (string) $shape->fieldType($property));
+            // the days asked are those the list shows
+            if (MomentZone::isMoment($shape, $filter->getProperty())) {
+                $filter->setDayZone(MomentZone::current());
+            }
         }
 
         return $filters;

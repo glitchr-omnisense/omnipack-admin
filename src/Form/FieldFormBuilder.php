@@ -2,14 +2,18 @@
 
 namespace Base\Admin\Form;
 
+use Base\Admin\Context\MomentZone;
+use Base\Field\DateTimePickerField;
 use Base\Field\FieldDescriptor;
 use Base\Field\FieldInterface;
 use Base\Field\Type\AssociationType;
+use Base\Field\Type\DateTimePickerType;
 use Base\Field\Type\SelectType;
 use Base\Database\Mapping\EntityShapes;
 use Base\Database\UnitOfWorks;
 use Base\Database\Schema\Relation;
 use Base\Contract\UnitOfWork;
+use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -111,7 +115,38 @@ class FieldFormBuilder
             unset($options['embed']);
         }
 
+        if (null !== $zone = $this->getViewTimezone($builder, $descriptor)) {
+            $options['view_timezone'] = $zone;
+        }
+
         $builder->add($descriptor->getPropertyWithSuffix(), $formType, $options);
+    }
+
+    /**
+     * The zone a date and time field is shown and typed in, when it keeps a
+     * moment and that zone is not PHP's default already (MomentZone): the
+     * form type reads the same moment back from it, whatever the zone.
+     */
+    private function getViewTimezone(FormBuilderInterface $builder, FieldDescriptor $descriptor): ?string
+    {
+        $formType = $descriptor->getFormType();
+        $options = $descriptor->getFormTypeOptions();
+        if (!FormTypes::same($formType, DateTimeType::class) && !FormTypes::same($formType, DateTimePickerType::class)
+            || isset($options['view_timezone']) || isset($options['model_timezone'])) {
+            return null;
+        }
+
+        $shapes = $this->shapes();
+        $dataClass = $builder->getOption('data_class');
+        $shape = \is_string($dataClass) && true === $shapes?->has($dataClass) ? $shapes->shape($dataClass) : null;
+        if (!MomentZone::shows($descriptor, $shape)) {
+            return null;
+        }
+
+        $zone = $descriptor->getCustomOption(DateTimePickerField::OPTION_TIMEZONE);
+        $zone = \is_string($zone) ? $zone : MomentZone::current()->getName();
+
+        return date_default_timezone_get() === $zone ? null : $zone;
     }
 
     /**
