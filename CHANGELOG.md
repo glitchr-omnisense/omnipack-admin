@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Fixed:** the settings page saved untouched by a superadministrator no longer turns two-factor authentication and
+  passkeys off for every account. Each switch shows what holds while nothing is stored for it, and is stored once it
+  is changed, off as well as on; a value already stored always wins. The form is omnibridge/symfony's
+  (`LayoutSettingListType`): take the version of it released with this one.
+
 - **Fixed:** a moment is shown and typed in one time zone in the lists, the records, the forms, the date filters and
   the trash: the visitor's, or the application's (`date.timezone`) when the visitor's is not known. The lists showed
   UTC to everybody; the forms, the pickers' cells and the trash showed UTC to a visitor whose zone is not known (that

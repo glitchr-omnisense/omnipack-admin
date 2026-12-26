@@ -109,6 +109,12 @@ another `form_type`, and its value is stored secure. Sections come in their prio
 order (`#[AsTaggedItem(priority: …)]`, an application's at 0); a path declared again
 by a later section keeps its place and takes the later options (a label changed).
 
+A switch (`BooleanType`) stores a value once somebody changes it: while nothing is stored,
+the page shows what holds - two-factor authentication and passkeys on, the access
+switches as the configuration has them, every other switch off - and saving the page
+untouched leaves it so. A section's own switch is therefore read back with "off" as its
+default.
+
 An application that still routes its own `App\Controller\Admin\SystemController`
 under `admin_settings`/`admin_apikey` keeps it (its routes are imported after the
 loader's); deleting it hands the pages over to this one.

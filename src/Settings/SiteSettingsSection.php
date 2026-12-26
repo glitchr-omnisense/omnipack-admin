@@ -53,7 +53,8 @@ final class SiteSettingsSection implements SettingsSectionInterface
             'base.settings.maintenance.downtime' => ['form_type' => DateTimePickerType::class, 'required' => false, 'label' => $label('maintenance_downtime')],
             'base.settings.maintenance.uptime' => ['form_type' => DateTimePickerType::class, 'required' => false, 'label' => $label('maintenance_uptime')],
             // Account security: read back through Base\Service\SecurityPolicy,
-            // which holds the defaults until this page is first saved.
+            // which holds the defaults of each until somebody changes it here
+            // (the form shows them, and stores only what was changed).
             'base.settings.security.two_factor' => ['roles' => 'ROLE_SUPERADMIN', 'form_type' => BooleanType::class, 'label' => $label('security_two_factor')],
             'base.settings.security.two_factor.mandatory' => ['roles' => 'ROLE_SUPERADMIN', 'form_type' => BooleanType::class, 'label' => $label('security_two_factor_mandatory')],
             'base.settings.security.passkeys' => ['roles' => 'ROLE_SUPERADMIN', 'form_type' => BooleanType::class, 'label' => $label('security_passkeys')],
