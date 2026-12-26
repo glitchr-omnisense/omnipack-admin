@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed:** on a phone, the save button of a form comes first in its bar. The bar's row is wider than the screen there
+  and scrolls sideways: the button, last in the row, was off the screen on every edit form and on the settings page.
+  From 721 px wide nothing changes.
+
 ## 2.2.4
 
 - **Fixed:** Safari's accessibility audit passes the top bar's search. The combobox is now an element holding the
