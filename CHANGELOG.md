@@ -7,6 +7,11 @@
   is changed, off as well as on; a value already stored always wins. The form is omnibridge/symfony's
   (`LayoutSettingListType`): take the version of it released with this one.
 
+- **Fixed:** "Add an item" adds one in the forms of the back office (a quote's lines, an option group's options, an
+  attribute set's fields, an album's photos, a group's roles). `crud/_form_child.html.twig` printed the list's label
+  and widget without its row, where the script finds the new entry (`data-prototype`). A copy of that template an
+  application made for this can go.
+
 - **Fixed:** a moment is shown and typed in one time zone in the lists, the records, the forms, the date filters and
   the trash: the visitor's, or the application's (`date.timezone`) when the visitor's is not known. The lists showed
   UTC to everybody; the forms, the pickers' cells and the trash showed UTC to a visitor whose zone is not known (that

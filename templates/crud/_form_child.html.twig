@@ -34,8 +34,16 @@
    omnibase's password (password2_row: the lock, the strength bars, the hints,
    the confirmation beside it). Asked for its label then its widget, it fell
    to the compound widget - two bare inputs under a label of their own, no
-   icon, no strength, no hint. Its row is printed whole; it labels itself. #}
-{% set own_row = 'password2' in child.vars.block_prefixes %}
+   icon, no strength, no hint. Its row is printed whole; it labels itself.
+
+   So is a list that takes or loses entries (a quote's lines, a group's roles):
+   the row alone carries what its script reads (data-collection-field or
+   data-array-field, and the data-prototype of a new entry). Without it "Add an
+   item" did nothing. A list drawn without its group (group: false) has no
+   button, nor a label of its own: it stays a label and a widget. #}
+{% set prefixes = child.vars.block_prefixes %}
+{% set own_row = 'password2' in prefixes or (('array' in prefixes or ('collection2' in prefixes and child.vars.group|default(true)))
+    and (child.vars.allow_add|default(false) or child.vars.allow_delete|default(false))) %}
 <div class="form-row" style="--col-span: {{ columns is null ? 12 : (columns|split('-')|last) }};">
     {% if own_row %}
         {{ form_row(child) }}
