@@ -44,14 +44,17 @@
 {% set prefixes = child.vars.block_prefixes %}
 {% set own_row = 'password2' in prefixes or (('array' in prefixes or ('collection2' in prefixes and child.vars.group|default(true)))
     and (child.vars.allow_add|default(false) or child.vars.allow_delete|default(false))) %}
+{# The label carries the field's help (omnibase's form2_label: the "?" beside
+   it); only a field without a label has it under its widget. #}
+{% set label %}{{ form_label(child) }}{% endset %}
 <div class="form-row" style="--col-span: {{ columns is null ? 12 : (columns|split('-')|last) }};">
     {% if own_row %}
         {{ form_row(child) }}
     {% else %}
-        {{ form_label(child) }}
+        {{ label }}
         {{ form_widget(child) }}
     {% endif %}
     <div class="form-errors">{{ form_errors(child) }}</div>
-    {{ form_help(child) }}
+    {% if 'data-help' not in label %}{{ form_help(child) }}{% endif %}
 </div>
 {% endif %}

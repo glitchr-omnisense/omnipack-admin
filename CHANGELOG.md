@@ -12,6 +12,9 @@
   and widget without its row, where the script finds the new entry (`data-prototype`). A copy of that template an
   application made for this can go.
 
+- **Fixed:** a field's help is printed once in the forms, beside its label; there was a second "?" under the field. A
+  field without a label keeps it there.
+
 - **Fixed:** a moment is shown and typed in one time zone in the lists, the records, the forms, the date filters and
   the trash: the visitor's, or the application's (`date.timezone`) when the visitor's is not known. The lists showed
   UTC to everybody; the forms, the pickers' cells and the trash showed UTC to a visitor whose zone is not known (that
