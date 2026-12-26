@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.2.5
 
 - **Fixed:** the settings page saved untouched by a superadministrator no longer turns two-factor authentication and
   passkeys off for every account. Each switch shows what holds while nothing is stored for it, and is stored once it
   is changed, off as well as on; a value already stored always wins. The form is omnibridge/symfony's
-  (`LayoutSettingListType`): take the version of it released with this one.
+  (`LayoutSettingListType`), required from 3.5.2 on.
 
 - **Fixed:** "Add an item" adds one in the forms of the back office (a quote's lines, an option group's options, an
   attribute set's fields, an album's photos, a group's roles). `crud/_form_child.html.twig` printed the list's label

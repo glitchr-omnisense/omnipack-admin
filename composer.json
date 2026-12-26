@@ -34,7 +34,7 @@
         "symfony/dependency-injection": "^6.0|^7.0|^8.0",
         "symfony/http-kernel": "^6.0|^7.0|^8.0",
         "symfony/form": "^6.0|^7.0|^8.0",
-        "omnibridge/symfony": "^3.0",
+        "omnibridge/symfony": "^3.5.2",
         "omnisense/omnibase": "^7.0"
     },
     "suggest": {
