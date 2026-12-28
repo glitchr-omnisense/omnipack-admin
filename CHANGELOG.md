@@ -7,8 +7,9 @@
   super-administrator's account an e-mail and a password, then sign in as them. The edit, the switches, the delete and
   the batch delete now refuse an account that holds a role the account signed in does not, those of its groups and of
   the hierarchy included, and its row has no button for them; the same for a group. Nor does such a screen give a role
-  they do not hold, to themselves either (403). By default these screens are the super-administrator's to write: for
-  them only an account above theirs is refused. The rule is the one of omnisense/omnibase 7.5.3's profile editor.
+  they do not hold, to themselves either (403), by the account's roles or by a group chosen on a screen that has them.
+  By default these screens are the super-administrator's to write: for them only an account above theirs is refused. The
+  rule is the one of omnisense/omnibase 7.5.3's profile editor.
 
 - **Fixed:** a form sent back refused says so. The page came back at its top with the one message under a field
   further down, and looked saved. Its first line is now "Nothing is saved: 1 thing to correct"

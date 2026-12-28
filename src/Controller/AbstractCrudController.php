@@ -1415,7 +1415,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         }
 
         return !$this->isGranted(UserRole::SUPERADMIN)
-            || ($entity instanceof User && \in_array(UserRole::SUPERADMIN, $this->reach($entity->getRoles()), true));
+            || ($entity instanceof User && \in_array(UserRole::SUPERADMIN, $this->reach(self::rolesOf($entity)), true));
     }
 
     /** Does this account, or this group, hold a role the account signed in does not? */
@@ -1428,7 +1428,23 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         $held = $this->container->get('security.token_storage')->getToken()?->getRoleNames() ?? [];
 
         // ROLE_USER is everybody's, a hierarchy may not say it.
-        return [] !== array_diff($this->reach($entity->getRoles()), $this->reach($held), [UserRole::USER]);
+        return [] !== array_diff($this->reach(self::rolesOf($entity)), $this->reach($held), [UserRole::USER]);
+    }
+
+    /**
+     * The roles as the record holds them now. An account keeps its first answer, given before the form was filled, and a
+     * picker changes its groups in place: those of the groups are read again.
+     *
+     * @return array<string>
+     */
+    private static function rolesOf(User|UserGroup $entity): array
+    {
+        $roles = $entity->getRoles();
+        foreach ($entity instanceof User ? $entity->getGroups() : [] as $group) {
+            $roles = array_merge($roles, $group->getRoles());
+        }
+
+        return $roles;
     }
 
     /**

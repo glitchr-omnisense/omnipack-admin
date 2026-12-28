@@ -4,9 +4,14 @@ namespace Tests\Base\Admin\Security;
 
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
+use Base\Admin\Controller\Crud\UserCrudController;
+use Base\Admin\Router\AdminRouteRegistry;
 use Base\Entity\User;
 use Base\Entity\User\Group;
+use Base\Field\AssociationField;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Tests\Base\Admin\BrowsesTheAdminTrait;
 
 /**
@@ -92,12 +97,29 @@ final class AccountsAboveTest extends KernelTestCase
         }
 
         // Nor by a group, whose members have its roles.
-        $group = (new Group())->setRoles(['ROLE_SUPERADMIN']);
-        $group->setName('Above');
-        self::unitOfWork()->persist($group);
-        self::unitOfWork()->flush();
-        $this->made[] = [Group::class, $group->getId()];
-        self::assertSame(403, $this->browse('/admin/users/groups/'.$group->getId().'/edit')->getStatusCode(), 'a group above');
+        self::assertSame(403, $this->browse('/admin/users/groups/'.$this->group('ROLE_SUPERADMIN')->getId().'/edit')->getStatusCode(), 'a group above');
+    }
+
+    public function testNobodyIsPutInAGroupAbove(): void
+    {
+        $above = $this->group('ROLE_SUPERADMIN');
+        $beside = $this->group('ROLE_ADMIN');
+        $member = $this->account('ROLE_USER');
+        $admin = $this->account('ROLE_ADMIN');
+        $this->signIn($admin);
+        $this->application = $this->withGroupsOnTheAccounts(...);
+
+        foreach (['a member' => $member, 'their own' => $admin] as $who => $user) {
+            $answer = $this->browse(self::edit($user), self::body(['crud_form[groups][choice][]' => [(string) $above->getId()]] + $this->form($user)));
+            self::assertSame(403, $answer->getStatusCode(), $who);
+            $stored = $this->stored(User::class, $user->getId());
+            self::assertCount(0, $stored->getGroups(), $who);
+            self::assertNotContains('ROLE_SUPERADMIN', $stored->getRoles(), $who);
+
+            $answer = $this->browse(self::edit($user), self::body(['crud_form[groups][choice][]' => [(string) $beside->getId()]] + $this->form($user)));
+            self::assertTrue($answer->isRedirect(), $who.': '.$answer->getStatusCode());
+            self::assertCount(1, $this->stored(User::class, $user->getId())->getGroups(), $who.', in a group of roles they hold');
+        }
     }
 
     public function testTheSuperAdministratorWritesAsBefore(): void
@@ -115,6 +137,47 @@ final class AccountsAboveTest extends KernelTestCase
         // Who holds their role and one more is above them.
         $editor = $this->account('ROLE_ADMIN', 'ROLE_SUPERADMIN', 'ROLE_EDITOR');
         self::assertSame(403, $this->browse(self::edit($editor))->getStatusCode());
+    }
+
+    private function group(string ...$roles): Group
+    {
+        $group = (new Group())->setRoles($roles);
+        $group->setName('Group of '.implode(', ', $roles));
+        self::unitOfWork()->persist($group);
+        self::unitOfWork()->flush();
+        $this->made[] = [Group::class, $group->getId()];
+
+        return $group;
+    }
+
+    /** A site's own screen of the accounts, where their groups are chosen too. */
+    private function withGroupsOnTheAccounts(): void
+    {
+        static::getContainer()->get('event_dispatcher')->addListener(KernelEvents::CONTROLLER, static function (ControllerEvent $event): void {
+            $called = $event->getController();
+            if (!\is_array($called) || UserCrudController::class !== $called[0]::class) {
+                return;
+            }
+            $crud = new class extends UserCrudController {
+                public function configureFields(string $pageName): iterable
+                {
+                    yield from parent::configureFields($pageName);
+                    yield AssociationField::new('groups')->setRequired(false);
+                }
+            };
+            for ($class = new \ReflectionClass(UserCrudController::class); $class; $class = $class->getParentClass()) {
+                foreach ($class->getProperties() as $property) {
+                    if (!$property->isStatic() && $property->isInitialized($called[0])) {
+                        $property->setValue($crud, $property->getValue($called[0]));
+                    }
+                }
+            }
+            // At the address of the one it stands for.
+            $registry = static::getContainer()->get(AdminRouteRegistry::class);
+            $slugs = new \ReflectionProperty(AdminRouteRegistry::class, 'controllers');
+            $slugs->setValue($registry, $slugs->getValue($registry) + [$crud::class => $registry->getSlug(UserCrudController::class)]);
+            $event->setController([$crud, $called[1]]);
+        });
     }
 
     /** @return array<string, string|list<string>> the account's form, read as it is printed */

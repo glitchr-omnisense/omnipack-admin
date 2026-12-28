@@ -22,6 +22,9 @@ trait BrowsesTheAdminTrait
     /** @var list<array{0: class-string, 1: mixed}> what tearDown() removes */
     private array $made = [];
 
+    /** @var (\Closure(): void)|null what the application adds of its own to each kernel browse() starts */
+    private ?\Closure $application = null;
+
     protected function setUp(): void
     {
         if (!class_exists('App\\Kernel') || !class_exists('App\\Entity\\User')) {
@@ -86,6 +89,7 @@ trait BrowsesTheAdminTrait
     {
         self::ensureKernelShutdown();
         self::bootKernel();
+        $this->application?->__invoke();
         $request = Request::create($path, null === $post && null === $json ? 'GET' : 'POST', $post ?? [], [], [], null === $json ? [] : ['CONTENT_TYPE' => 'application/json'], $json);
         foreach ($this->cookies as $name => $value) {
             $request->cookies->set($name, $value);
