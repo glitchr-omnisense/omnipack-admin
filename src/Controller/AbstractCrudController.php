@@ -27,8 +27,12 @@ use Base\Service\PaginatorInterface;
 use Base\Database\Repository\Finder\Criterion;
 use Base\Database\Repository\Finder\Group;
 use Base\Database\Repository\Finder\Parser;
+use Base\Entity\User;
+use Base\Entity\User\Group as UserGroup;
+use Base\Enum\UserRole;
 use LogicException;
 use Base\Contract\UnitOfWork;
+use Omnibridge\Contract\Roles;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -132,6 +136,12 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         }
 
         return $resolved;
+    }
+
+    /** What the host's role hierarchy reaches (the core's Roles contract), asked by isAbove(). */
+    public static function getSubscribedServices(): array
+    {
+        return parent::getSubscribedServices() + [Roles::class => '?'.Roles::class];
     }
 
     protected PaginatorInterface $paginator;
@@ -570,6 +580,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         $this->denyUnlessEnabled(Action::EDIT);
 
         $entity = $this->findEntity($entityId);
+        $this->denyAccessUnlessGrantedOn(Action::EDIT, $entity);
         $offset = max(0, $request->query->getInt('offset'));
         $limit = min(50, max(1, $request->query->getInt('limit', 10)));
 
@@ -954,6 +965,14 @@ abstract class AbstractCrudController extends AbstractController implements Crud
     /** A write of the actions, through its hook (persist, update, delete). */
     private function write(string $hook, object $entity): void
     {
+        // The roles are the super-administrator's to give: a CRUD opened to administrators gives none they do not hold.
+        if (\in_array($hook, ['persist', 'update'], true) && $this->holdsMore($entity) && !$this->isGranted(UserRole::SUPERADMIN)) {
+            // Read again as it is stored: nothing written later in the request takes the refused roles along.
+            'update' === $hook && $this->unitOfWork->refresh($entity);
+
+            throw $this->createAccessDeniedException('An account or a group is given no role above those of the account signed in.');
+        }
+
         $this->{$hook.'Record'}($this->unitOfWork, $entity);
     }
 
@@ -1181,12 +1200,15 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         }
 
         // isDeletable() hides every delete button, on top of whatever
-        // display condition the CRUD gave it.
+        // display condition the CRUD gave it; isAbove() that one and the
+        // edit button.
         foreach ([Actions::PAGE_INDEX, Actions::PAGE_DETAIL, Actions::PAGE_EDIT] as $pageName) {
-            $delete = $actions->getAll($pageName)[Action::DELETE] ?? null;
-            if (null !== $delete) {
-                $shown = $delete->getDisplayCallable();
-                $delete->displayIf(fn (mixed $entity) => !\is_object($entity) || ($this->isDeletable($entity) && (null === $shown || $shown($entity))));
+            foreach ([Action::EDIT, Action::DELETE] as $actionName) {
+                $action = $actions->getAll($pageName)[$actionName] ?? null;
+                if (null !== $action) {
+                    $shown = $action->getDisplayCallable();
+                    $action->displayIf(fn (mixed $entity) => !\is_object($entity) || ((Action::DELETE !== $actionName || $this->isDeletable($entity)) && !$this->isAbove($entity) && (null === $shown || $shown($entity))));
+                }
             }
         }
 
@@ -1370,7 +1392,49 @@ abstract class AbstractCrudController extends AbstractController implements Crud
     {
         $permission = $this->getActionsConfig()->getEffectivePermission($actionName);
 
-        return null === $permission || $this->isGranted($permission, $entity);
+        return (null === $permission || $this->isGranted($permission, $entity)) && !$this->isAbove($entity);
+    }
+
+    /**
+     * An account above the one signed in - it holds a role they do not, the hierarchy's and its groups' included - is
+     * neither edited nor deleted: whoever edits an account gives it an e-mail and a password, and signs in to it. The
+     * rule of the profile's editor (omnibase's Base\Auth\Account\ProfileAccess), here whatever the CRUD opens to
+     * whom (#[OpenToAdmins]). A role a site keeps beside the hierarchy is not above a super-administrator, nor is a
+     * group: the roles are theirs to give.
+     */
+    private function isAbove(object $entity): bool
+    {
+        if ($entity === $this->getUser() || !$this->holdsMore($entity)) {
+            return false;
+        }
+
+        return !$this->isGranted(UserRole::SUPERADMIN)
+            || ($entity instanceof User && \in_array(UserRole::SUPERADMIN, $this->reach($entity->getRoles()), true));
+    }
+
+    /** Does this account, or this group, hold a role the account signed in does not? */
+    private function holdsMore(object $entity): bool
+    {
+        if (!$entity instanceof User && !$entity instanceof UserGroup) {
+            return false;
+        }
+        // The roles they signed in with, not those of the record: it may be their own, being edited.
+        $held = $this->container->get('security.token_storage')->getToken()?->getRoleNames() ?? [];
+
+        // ROLE_USER is everybody's, a hierarchy may not say it.
+        return [] !== array_diff($this->reach($entity->getRoles()), $this->reach($held), [UserRole::USER]);
+    }
+
+    /**
+     * @param array<string> $roles
+     *
+     * @return list<string>
+     */
+    private function reach(array $roles): array
+    {
+        $roles = array_values($roles);
+
+        return $this->container->has(Roles::class) ? $this->container->get(Roles::class)->reachable($roles) : $roles;
     }
 
     protected function denyAccessUnlessGrantedToRun(Crud $crud): void

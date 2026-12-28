@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.6
+
+- **Security:** an account above the one signed in is neither edited nor deleted in the back office. A screen of the
+  accounts opened to the administrators (`#[OpenToAdmins]`, `Actions::setPermission()`) let them give a
+  super-administrator's account an e-mail and a password, then sign in as them. The edit, the switches, the delete and
+  the batch delete now refuse an account that holds a role the account signed in does not, those of its groups and of
+  the hierarchy included, and its row has no button for them; the same for a group. Nor does such a screen give a role
+  they do not hold, to themselves either (403). By default these screens are the super-administrator's to write: for
+  them only an account above theirs is refused. The rule is the one of omnisense/omnibase 7.5.3's profile editor.
+
+- **Fixed:** the further entries of a long list in a form are refused where the record itself is (a voter that grants
+  some records only).
+
 ## 2.2.5
 
 - **Fixed:** the settings page saved untouched by a superadministrator no longer turns two-factor authentication and
