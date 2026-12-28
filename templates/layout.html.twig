@@ -4832,6 +4832,8 @@
                     }
                     return;
                 }
+                // While a word is being converted (Japanese, Chinese, Korean), Enter and the arrows are the conversion's.
+                if (e.isComposing || 229 === e.keyCode) return;
                 var open = isOpen(p);
                 if ('ArrowDown' === e.key || 'ArrowUp' === e.key) {
                     if (!open) render(p);
@@ -5904,7 +5906,7 @@
         // brand title/slogan too (same in-place-edit pattern, see the blur
         // handler further below for how THEY persist).
         document.addEventListener('keydown', function (e) {
-            if (e.key !== 'Enter') return;
+            if (e.key !== 'Enter' || e.isComposing || 229 === e.keyCode) return; // 229: a word being converted
             var title = e.target.closest('[data-analytics-title][contenteditable="true"], [data-brand-title][contenteditable="true"]');
             if (!title) return;
             e.preventDefault();
@@ -6137,7 +6139,7 @@
         // brand titles above. The description stays multi-line-friendly
         // (same reasoning as data-widget-text).
         document.addEventListener('keydown', function (e) {
-            if (e.key !== 'Enter') return;
+            if (e.key !== 'Enter' || e.isComposing || 229 === e.keyCode) return; // 229: a word being converted
             var title = e.target.closest('[data-page-title][contenteditable="true"]');
             if (!title) return;
             e.preventDefault();

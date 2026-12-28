@@ -29,6 +29,10 @@
 - **Fixed:** the further entries of a long list in a form are refused where the record itself is (a voter that grants
   some records only).
 
+- **Fixed:** in the top bar's search, Enter that ends the conversion of a word being typed (Japanese, Chinese, Korean)
+  no longer opens the first answer, and the arrows that choose the conversion no longer move in the list. In a title
+  written in its place it no longer ends the writing.
+
 ## 2.2.5
 
 - **Fixed:** the settings page saved untouched by a superadministrator no longer turns two-factor authentication and
