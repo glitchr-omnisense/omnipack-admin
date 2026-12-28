@@ -1,0 +1,28 @@
+{#- A form sent back refused says so in its first line, with a link to the
+    first wrong field; the layout's script puts the focus there, its language
+    tab or its folded entry opened. The page came back at its top with the
+    only message under a field further down: nothing in view said that
+    nothing was saved. The line stays under the top bar while the form is
+    read (.form-refused), so it is seen beside the field on a phone too.
+    Nothing on a form that was not sent.
+
+    A point is a field that has an error, or a message of the form itself
+    (printed under this line, without a field to go to). -#}
+{%- macro wrong(field) -%}
+    {%- if (field.vars.errors ?? [])|length %} {{ field.vars.id }}{% endif -%}
+    {%- for child in field %}{{ _self.wrong(child) }}{% endfor -%}
+{%- endmacro -%}
+{%- if (form.vars.submitted ?? false) and not (form.vars.valid ?? true) -%}
+    {%- set fields -%}{%- for child in form %}{{ _self.wrong(child) }}{% endfor -%}{%- endset -%}
+    {%- set fields = fields|trim is empty ? [] : fields|trim|split(' ') -%}
+    {%- set messages = [] -%}
+    {%- for error in form.vars.errors ?? [] -%}
+        {%- if error.message not in messages %}{% set messages = messages|merge([error.message]) %}{% endif -%}
+    {%- endfor -%}
+    {%- set count = fields|length + messages|length -%}
+    {%- set points = 'form.points'|trans({'%count%': count}, 'admin') -%}
+<p class="form-refused" role="alert" tabindex="-1" data-form-refused="{{ fields|join(' ') }}">
+    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+    <span>{{ 'form.refused'|trans({}, 'admin') }} {% if fields is empty %}{{ points }}{% else %}<a href="#{{ fields|first }}">{{ points }}</a>{% endif %}</span>
+</p>
+{%- endif -%}

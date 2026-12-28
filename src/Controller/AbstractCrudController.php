@@ -549,6 +549,12 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             return $this->redirectAfterSubmit($request, $entity);
         }
 
+        // Refused, the account signed in is read again as it is stored: its session kept the address typed, which is not
+        // theirs, and they were signed out. The form keeps what was typed.
+        if ($form->isSubmitted() && $entity === $this->getUser()) {
+            $this->unitOfWork->refresh($entity);
+        }
+
         return $this->renderCrud('@Admin/crud/edit.html.twig', [
             'crud' => $crud,
             'entity' => $entity,

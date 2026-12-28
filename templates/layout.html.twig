@@ -1478,8 +1478,17 @@
         form.admin-form .form-errors { color: var(--admin-danger); font-size: var(--admin-fs-sm); margin-top: var(--admin-space-1);
             background: none; border: 0; padding: 0; }
         form.admin-form .form-errors:empty { display: none; }
+        {# A refused form's first line (crud/_refused.html.twig), under the top
+           bar while the form scrolls: it says that nothing is saved beside
+           whichever field is being corrected. #}
+        .form-refused { position: sticky; top: var(--admin-topbar-h); z-index: 14; display: flex; align-items: baseline; gap: var(--admin-space-2);
+            margin: 0; padding: var(--admin-space-3) var(--admin-space-6); border-bottom: 1px solid var(--admin-border);
+            border-radius: var(--admin-card-radius) var(--admin-card-radius) 0 0; background: var(--admin-surface); color: var(--admin-danger); font-weight: 600; }
+        .form-refused a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+        .form-refused:focus { outline: none; }
         @media (max-width: 720px) {
             form.admin-form .form-row { grid-column: span 12 !important; }
+            .form-refused { padding-left: var(--admin-space-4); padding-right: var(--admin-space-4); }
             {# Side padding is a luxury of a wide screen. Between .admin-main's
                2rem and .form-grid's 1.25rem, a 390px phone spent 104px - over
                a quarter of the viewport - on empty margin, which the content
@@ -4619,6 +4628,73 @@
             }
             pendingForm = pendingSubmitter = null;
             pendingByClick = false;
+        });
+    })();
+</script>
+<script>
+    // A refused form (crud/_refused.html.twig): the focus goes to its first
+    // wrong field, the language tab or the folded entry it is in opened; the
+    // line's link goes back to it. Bound once on the document, and run again
+    // on each page the in-admin navigation brings (its synthetic 'load').
+    (function () {
+        if (window.__adminRefusedBound) return;
+        window.__adminRefusedBound = true;
+
+        var CONTROLS = 'input:not([type=hidden]), select, textarea, button, [contenteditable="true"], [contenteditable=""], [tabindex="0"]';
+        function shown(el) { return !el.disabled && el.getClientRects().length > 0 && !el.classList.contains('select2-hidden-accessible') && 'hidden' !== getComputedStyle(el).visibility; }
+        /** The element of a field, or of its first part: a choice, a date or a password has the field's id with a suffix. */
+        function element(id) { return document.getElementById(id) || document.querySelector('form.admin-form [id^="' + CSS.escape(id + '_') + '"]'); }
+        function toggles(box) { return box.id ? document.querySelectorAll('[data-bs-target="#' + CSS.escape(box.id) + '"], [href="#' + CSS.escape(box.id) + '"]') : []; }
+        /** Every folded box around a field opened; its language tab too, for the field the focus goes to. */
+        function reveal(el, tabToo) {
+            for (var box = el; box && 'FORM' !== box.tagName; box = box.parentElement) {
+                if ('DETAILS' === box.tagName) box.open = true;
+                if (box.classList.contains('collapse') && !box.classList.contains('show')) {
+                    box.classList.add('show');
+                    toggles(box).forEach(function (t) { t.classList.remove('collapsed'); t.setAttribute('aria-expanded', 'true'); });
+                }
+                if (tabToo && box.classList.contains('tab-pane') && !box.classList.contains('active')) {
+                    Array.prototype.forEach.call(box.parentElement.children, function (pane) { pane.classList.toggle('active', pane === box); pane.classList.toggle('show', pane === box); });
+                    toggles(box).forEach(function (t) {
+                        var tabs = t.closest('[role=tablist]') || t.parentElement;
+                        tabs.querySelectorAll('[role=tab]').forEach(function (tab) { tab.classList.toggle('active', tab === t); tab.setAttribute('aria-selected', tab === t ? 'true' : 'false'); });
+                    });
+                }
+            }
+        }
+        function goTo(line) {
+            var fields = (line.getAttribute('data-form-refused') || '').split(' ').filter(Boolean).map(element).filter(Boolean), field = fields[0];
+            if (!field) { line.focus(); return; }
+            fields.forEach(function (el) { reveal(el, el === field); });
+            var row = field.closest('.form-row') || field.parentElement;
+            var control = [field].concat(Array.from(field.querySelectorAll(CONTROLS)), Array.from(row.querySelectorAll(CONTROLS))).filter(function (el) { return el.matches(CONTROLS) && shown(el); })[0];
+            var errors = Array.from(row.querySelectorAll('.form-errors')).filter(function (el) { return el.textContent.trim(); })[0];
+            if (control) {
+                control.setAttribute('aria-invalid', 'true');
+                if (errors) {
+                    errors.id = errors.id || field.id + '_errors';
+                    var said = (control.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+                    if (said.indexOf(errors.id) < 0) control.setAttribute('aria-describedby', said.concat(errors.id).join(' '));
+                }
+                control.focus({ preventScroll: true });
+            }
+            (control || row).scrollIntoView({ block: 'center' });
+        }
+
+        document.addEventListener('click', function (e) {
+            var link = e.target.closest && e.target.closest('[data-form-refused] a');
+            if (!link) return;
+            e.preventDefault(); e.stopPropagation();
+            goTo(link.closest('[data-form-refused]'));
+        }, true);
+        window.addEventListener('load', function () {
+            // Once the fields' own scripts have drawn them (a list, an editor), and unless somebody is already typing.
+            setTimeout(function () {
+                var line = document.querySelector('[data-form-refused]:not([data-form-refused-seen])');
+                if (!line) return;
+                line.setAttribute('data-form-refused-seen', '');
+                if (!line.closest('form').contains(document.activeElement)) goTo(line);
+            }, 50);
         });
     })();
 </script>

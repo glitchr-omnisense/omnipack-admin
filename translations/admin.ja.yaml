@@ -1,0 +1,3 @@
+form:
+    refused: "保存されていません："
+    points: "修正が必要な項目：%count%件"

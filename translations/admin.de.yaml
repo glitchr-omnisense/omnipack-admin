@@ -1,0 +1,3 @@
+form:
+    refused: "Nichts wurde gespeichert:"
+    points: "1 Angabe zu korrigieren|%count% Angaben zu korrigieren"

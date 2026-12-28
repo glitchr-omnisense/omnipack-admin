@@ -119,7 +119,16 @@ class FieldFormBuilder
             $options['view_timezone'] = $zone;
         }
 
-        $builder->add($descriptor->getPropertyWithSuffix(), $formType, $options);
+        $name = $descriptor->getPropertyWithSuffix();
+        $builder->add($name, $formType, $options);
+
+        // A field's message is under the field (crud/_form_child.html.twig). A type made of several inputs, or filled
+        // by a script (a password, a list, an editor), gives its own to the form by default: it was read at the top of
+        // the page, without a word about which field. A bare hidden input has no row to print it in.
+        $field = $builder->get($name);
+        if ($field->getErrorBubbling() && !\in_array($field->getType()->getBlockPrefix(), ['hidden', 'csrf_token'], true)) {
+            $field->setErrorBubbling(false);
+        }
     }
 
     /**

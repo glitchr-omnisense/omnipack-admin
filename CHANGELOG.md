@@ -10,6 +10,21 @@
   they do not hold, to themselves either (403). By default these screens are the super-administrator's to write: for
   them only an account above theirs is refused. The rule is the one of omnisense/omnibase 7.5.3's profile editor.
 
+- **Fixed:** a form sent back refused says so. The page came back at its top with the one message under a field
+  further down, and looked saved. Its first line is now "Nothing is saved: 1 thing to correct"
+  (`crud/_refused.html.twig`, `role="alert"`, in French, English, German and Japanese), with a link to the first wrong
+  field; it stays under the top bar while the form is read. The focus is on that field, its language tab or its folded
+  entry opened. The settings page too. Nothing on a form that was not sent. An application with its own copy of
+  `crud/_form.html.twig` includes the line itself.
+
+- **Fixed:** a message is under the field it is about. A password, a list or an editor gave theirs to the top of the
+  form, without a word about which field (`FieldFormBuilder` sets `error_bubbling` to false on them).
+
+- **Fixed:** an address that another account has, or that is not an address, is said under the field in the accounts'
+  forms; the first was a page 500. The core's rules of the groups `new` and `edit` are asked there.
+
+- **Fixed:** correcting one's own account in the back office with a mistake in the form no longer signs one out.
+
 - **Fixed:** the further entries of a long list in a form are refused where the record itself is (a voter that grants
   some records only).
 

@@ -12,6 +12,7 @@ use Base\Field\EmailField;
 use Base\Field\IdField;
 use Base\Field\PasswordField;
 use Base\Field\RoleField;
+use Base\Admin\Config\Crud;
 use Base\Admin\Filter\Filters;
 use Base\Entity\User;
 
@@ -25,6 +26,12 @@ class UserCrudController extends AbstractCrudController
     public static function getPreferredIcon(): ?string
     {
         return 'fa-solid fa-user';
+    }
+
+    /** An account's own rules (one per address, a true address) are of the core's groups "new" and "edit": without them an address already taken was the database's refusal, a page 500. */
+    public function configureCrud(Crud $crud): Crud
+    {
+        return parent::configureCrud($crud)->setFormOptions(['validation_groups' => ['Default', 'new']], ['validation_groups' => ['Default', 'edit']]);
     }
 
     public function configureFilters(Filters $filters): Filters

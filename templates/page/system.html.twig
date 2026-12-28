@@ -119,6 +119,7 @@
    and the click was dropped. An absolute path resolves identically in a
    normal page and in the overlay. #}
         {{ form_start(form, {action: app.request.pathInfo, attr: {id: 'admin-form', class: 'admin-form'}}) }}
+            {{ include('@Admin/crud/_refused.html.twig', {form: form}, with_context: false) }}
             {# Unlike crud/_form.html.twig's per-field {% for child in form %}
                loop (one .form-row per entity field, 12-col .form-grid), this
                form only ever has up to 3 top-level children (intl/unv/valid -

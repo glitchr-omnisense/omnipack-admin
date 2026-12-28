@@ -201,6 +201,10 @@ menu:
     dashboard: Tableau de bord
     demo: Démonstration
 
+form:
+    refused: "Rien n'est enregistré :"
+    points: "1 point à corriger|%count% points à corriger"
+
 flash:
     created: L'élément a été créé.
     updated: Les modifications ont été enregistrées.

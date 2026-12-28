@@ -201,6 +201,10 @@ menu:
     dashboard: Dashboard
     demo: Demonstration
 
+form:
+    refused: "Nothing is saved:"
+    points: "1 thing to correct|%count% things to correct"
+
 flash:
     created: The item has been created.
     updated: The changes have been saved.
