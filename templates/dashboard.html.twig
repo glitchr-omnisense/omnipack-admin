@@ -107,17 +107,21 @@
             {% endif %}
         {% endfor %}
 </div>
-{# The mosaic: the cards packed by their real height, a tall one beside two short ones and nothing left empty
-   under a short card (a flex line takes its tallest card's height). A grid of fine rows, each card spanning the
-   rows its content needs - measured here and again whenever it changes (a chart drawn, a period chosen) - and
-   `dense` packing filling a gap with a later card that fits - while customizing too, so what is arranged is what
-   is seen (the drag reorders the cards, the resize handle changes their span: the mosaic follows). Below two
-   columns, the flex line, as without the script. #}
+{# The mosaic: the cards packed by their real height, nothing left empty beside a short one (a flex line takes its
+   tallest card's height). A grid of fine rows where each card is put at its place, measured again whenever
+   something changes (a chart drawn, a period chosen), while customizing too, so what is arranged is what is seen.
+   In the order of the cards:
+   - a card of one column goes under the shortest column;
+   - a wider one opens a line across the grid, under everything before it: never hung under some of the columns
+     with a hole beside it. The next wide ones share its line as long as they fit; what is left of it is for the
+     small cards that follow, else the last wide one takes it (not while customizing: a size is what is dragged).
+   A size is so many columns of those asked for: where fewer fit, it is worth as much of the width as there. Below
+   two columns, the flex line, as without the script. #}
 <style>
     .widget-grid.is-mosaic { display: grid; grid-template-columns: repeat(var(--mosaic-columns), minmax(0, 1fr)); grid-auto-rows: var(--mosaic-row);
-                             grid-auto-flow: row dense; column-gap: var(--mosaic-gap); row-gap: 0; align-items: start; --mosaic-row: 4px; --mosaic-gap: 1.5rem; }
+                             column-gap: var(--mosaic-gap); row-gap: 0; align-items: start; --mosaic-row: 4px; --mosaic-gap: 1.5rem; }
     .widget-grid.is-mosaic > .widget-block, .widget-grid.is-mosaic > .widget-group {
-        grid-column: span min(var(--widget-span, 1), var(--mosaic-columns)); grid-row: span var(--mosaic-rows, 1);
+        grid-column: var(--mosaic-column, auto) / span var(--mosaic-span, 1); grid-row: var(--mosaic-top, auto) / span var(--mosaic-rows, 1);
         min-width: 0; margin-bottom: var(--mosaic-gap); }
     .widget-grid.is-mosaic > .is-hidden { display: none; }
 </style>
@@ -125,18 +129,52 @@
     (function () {
         var grid = document.currentScript && document.currentScript.previousElementSibling && document.currentScript.previousElementSibling.previousElementSibling;
         if (!grid || !grid.classList.contains('widget-grid') || !('ResizeObserver' in window)) { return; }
-        var asked = Number(grid.getAttribute('data-widget-columns')) || 5, frame = 0;
+        var frame = 0;
         function px(value) { var probe = document.createElement('div'); probe.style.width = value; grid.appendChild(probe); var width = probe.getBoundingClientRect().width; probe.remove(); return width; }
         function layout() {
             frame = 0;
+            var asked = Number(grid.getAttribute('data-widget-columns')) || 5, customizing = document.body.classList.contains('is-customizing');
             var gap = px('1.5rem'), columns = Math.min(asked, Math.floor((grid.clientWidth + gap) / (240 + gap)));
             if (columns < 2) { grid.classList.remove('is-mosaic'); return; }
             grid.classList.add('is-mosaic');
             grid.style.setProperty('--mosaic-columns', String(columns));
             var row = parseFloat(getComputedStyle(grid).getPropertyValue('--mosaic-row')) || 4;
-            Array.prototype.forEach.call(grid.children, function (card) {
-                if (!card.matches('.widget-block, .widget-group')) { return; }
-                card.style.setProperty('--mosaic-rows', String(Math.max(1, Math.ceil((card.getBoundingClientRect().height + gap) / row))));
+            var cards = Array.prototype.filter.call(grid.children, function (card) {
+                return card.matches('.widget-block, .widget-group') && 'none' !== getComputedStyle(card).display;
+            }).map(function (card) {
+                var size = Number(card.getAttribute('data-widget-size')) || 1;
+                return { element: card, size: size, span: size >= asked ? columns : Math.max(1, Math.min(columns, Math.round(size * columns / asked))) };
+            });
+            // The lines of the wide cards, before any height is read: a height depends on the width.
+            for (var i = 0; i < cards.length; i++) {
+                if (cards[i].span < 2) { continue; }
+                var taken = cards[i].span, last = cards[i];
+                last.opens = true;
+                last.column = 1;
+                while (cards[i + 1] && cards[i + 1].span > 1 && taken + cards[i + 1].span <= columns) {
+                    last = cards[++i];
+                    last.column = taken + 1;
+                    taken += last.span;
+                }
+                if (!customizing && taken < columns && !(cards[i + 1] && cards[i + 1].span < 2)) { last.span += columns - taken; }
+            }
+            cards.forEach(function (card) { card.element.style.setProperty('--mosaic-span', String(card.span)); });
+            cards.forEach(function (card) { card.rows = Math.max(1, Math.ceil((card.element.getBoundingClientRect().height + gap) / row)); });
+            var tops = [], line = 0;
+            while (tops.length < columns) { tops.push(0); }
+            cards.forEach(function (card) {
+                var top;
+                if (card.column) {
+                    if (card.opens) { line = Math.max.apply(null, tops); tops = tops.map(function () { return line; }); }
+                    top = line;
+                } else {
+                    top = Math.min.apply(null, tops);
+                    card.column = tops.indexOf(top) + 1;
+                }
+                for (var at = card.column - 1; at < card.column - 1 + card.span; at++) { tops[at] = top + card.rows; }
+                card.element.style.setProperty('--mosaic-column', String(card.column));
+                card.element.style.setProperty('--mosaic-top', String(top + 1));
+                card.element.style.setProperty('--mosaic-rows', String(card.rows));
             });
         }
         function later() { if (!frame) { frame = window.requestAnimationFrame(layout); } }
@@ -144,6 +182,14 @@
         watch.observe(grid);
         Array.prototype.forEach.call(grid.children, function (card) { watch.observe(card); });
         new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        // A card moved, added or taken away, a size dragged, another number of columns: none of them is a card resized.
+        new MutationObserver(function (changes) {
+            changes.forEach(function (change) {
+                if (change.target === grid) { Array.prototype.forEach.call(change.addedNodes, function (card) { if (1 === card.nodeType) { watch.observe(card); } }); }
+            });
+            later();
+        }).observe(grid, { childList: true });
+        new MutationObserver(later).observe(grid, { subtree: true, attributes: true, attributeFilter: ['data-widget-columns', 'data-widget-size'] });
         layout();
     })();
 </script>

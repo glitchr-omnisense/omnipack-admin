@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.7
+
+- **Fixed:** the dashboard's cards leave no hole beside or between them. A card of one column goes under the shortest
+  column; a wider one opens a line across the grid, which the next wide ones share as long as they fit, and the last of
+  them takes what is left of it (not while customizing). Where the window has fewer columns than the layout asks for, a
+  size is worth as much of the width as before. A card added, moved or taken away, another size or number of columns are
+  followed at once. No setting changes, and a saved layout keeps its order.
+
 ## 2.2.6
 
 - **Security:** an account above the one signed in is neither edited nor deleted in the back office. A screen of the
